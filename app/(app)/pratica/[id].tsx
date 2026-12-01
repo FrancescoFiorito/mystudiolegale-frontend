@@ -14,7 +14,7 @@ import { scegliAperturaDocumento } from "@/src/utils/apriDocumentoRemoto";
 import { useApriAtto } from "@/src/utils/apriAtto";
 import { sincronizzaSeConnesso } from "@/src/utils/calendarioDispositivo";
 import { formatOra } from "@/src/utils/orario";
-import { formatEuro } from "@/src/utils/formatoItaliano";
+import { formatEuro, isoToDataIt } from "@/src/utils/formatoItaliano";
 
 const TABS = ["Note", "Scadenze", "Parcelle", "Atti", "Documenti"] as const;
 type Tab = typeof TABS[number];
@@ -327,7 +327,7 @@ export default function PraticaDetail() {
                 <View style={{ width: 4, backgroundColor: priColor(sc.priorita, sc.completata) }} />
                 <View style={{ flex: 1, padding: SPACING.md }}>
                   <Text style={{ color: t.onSurface, fontWeight: "700" }}>{sc.titolo}</Text>
-                  <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2, fontVariant: ["tabular-nums"] }}>{sc.data} · {formatOra(sc.ora)} · {sc.categoria}</Text>
+                  <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2, fontVariant: ["tabular-nums"] }}>{isoToDataIt(sc.data)} · {formatOra(sc.ora)} · {sc.categoria}</Text>
                 </View>
                 {!sc.completata ? (
                   <Pressable accessibilityRole="button" accessibilityLabel="Segna come completata" onPress={() => api.patch(`/scadenze/${sc.id}/complete`).then(load)} style={{ padding: SPACING.md, justifyContent: "center" }}>
@@ -379,7 +379,7 @@ export default function PraticaDetail() {
                     <View style={[s.docIcon, { backgroundColor: t.brandSecondary }]}><Feather name="file-text" size={16} color={t.brand} /></View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: t.onSurface, fontWeight: "600" }} numberOfLines={1}>{a.titolo}</Text>
-                      <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>Bozza · {a.created_at?.slice(0, 10)}</Text>
+                      <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>Bozza · {isoToDataIt(a.created_at?.slice(0, 10))}</Text>
                     </View>
                     <Pressable accessibilityRole="button" accessibilityLabel="Elimina atto" onPress={() => eliminaAtto(a)} hitSlop={8}><Feather name="trash-2" size={16} color={t.error} /></Pressable>
                   </Pressable>
