@@ -50,6 +50,17 @@ Stato al 23/11/2026 dopo il controllo dei fornitori (dettaglio in `docs/revision
 - **Abbonamenti**: la schermata dei piani non dice che l'abbonamento si rinnova né come si disdice; non esistono condizioni d'uso. Da sistemare prima di attivare i pagamenti reali.
 - Quote documenti provvisorie (500 MB Free e No-Ads, 10 GB Pro, 50 GB Studio); 45 voci di menù "in arrivo" che non sono calcolatori; pubblicità sul piano Free (servirà il consenso); testo della filigrana del PDF gratuito (provvisorio: "MyStudioLegale – versione gratuita").
 
+- **Lettera di adeguamento del canone con ISTAT negativo** (in sospeso dal 01/12/2026): oggi il testo scrive «incremento di € -2,87». Opzioni: canone invariato senza lettera, lettera di riduzione, oppure errore con «genera comunque». Il sito di riferimento non ha il caso.
+- **Decreto Ingiuntivo, avviso di competenza** (in sospeso dal 01/12/2026): il valore confrontato con 10.000 € oggi include le spese documentate; l'art. 10 c.p.c. le esclude.
+
+### DPA con i fornitori (quando l'elenco dei servizi sarà definitivo)
+Verificati il 01/12/2026, da riprendere quando i servizi usati saranno tutti e solo quelli definitivi (es. dopo lo spostamento a Render Francoforte, RevenueCat, eventuale rete pubblicitaria):
+- **MongoDB Atlas**: DPA incluso nel contratto cloud; scaricare e conservare il PDF (mongodb.com/legal/dpa).
+- **Brevo**: DPA nell'Appendice 3 dei termini d'uso; conservarne copia (solo se il backend usa Brevo per le email).
+- **Render**: DPA su render.com/dpa; attivazione probabilmente dal portale trust.render.com o via support@render.com.
+- **Cloudflare (R2)**: DPA su cloudflare.com/dpa; non chiaro se per gli account self-serve sia automatico: controllare la dashboard o chiedere al supporto.
+Conservare tutti i PDF in una cartella come prova.
+
 ## Decisioni prese
 
 - **Campi che l'app ha e il sito di riferimento no** (23/11/2026, vedi `danno-non-patrimoniale-e-differenze-frontend.md`): Scorporo Importi "Percentuale cassa previdenziale" resta, con valore di partenza 0 (il risultato senza modifiche coincide con il sito); Giorni Lavorativi "Chiusura estiva", Calcolo Eredità "Quota di legittima" e Prescrizione e decadenza "Data ultimo atto interruttivo" restano come sono.
