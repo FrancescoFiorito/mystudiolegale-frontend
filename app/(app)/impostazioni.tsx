@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Platform, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Platform, ActivityIndicator, TextInput, KeyboardAvoidingView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -9,6 +9,7 @@ import { useAuth, useHasPerm } from "@/src/AuthContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
+import SwipeBackScreen from "@/src/components/SwipeBackScreen";
 import { apriDocumentoRemoto } from "@/src/utils/apriDocumentoRemoto";
 import {
   calendarioDispositivoConnesso,
@@ -30,6 +31,11 @@ export default function Impostazioni() {
   const [statoPush, setStatoPush] = React.useState<{ ok: boolean; messaggio?: string; at: string } | null>(null);
   const [pushAbilitato, setPushAbilitato] = React.useState(true);
   const [cambiandoPush, setCambiandoPush] = React.useState(false);
+  // Cancellazione account: se l'utente è l'ultimo Amministratore verranno
+  // cancellati tutti i dati dello studio, e serve digitare la parola di conferma.
+  const [cancellaStudio, setCancellaStudio] = React.useState<{ parola: string } | null>(null);
+  const [parolaDigitata, setParolaDigitata] = React.useState("");
+  const [cancellando, setCancellando] = React.useState(false);
 
   const loadStato = React.useCallback(async () => {
     setDispositivoConnesso(await calendarioDispositivoConnesso());
@@ -111,15 +117,16 @@ export default function Impostazioni() {
     setDispositivoConnesso(false);
   };
 
-  const esportaDatiGdpr = async () => {
-    const nomeFile = `export-gdpr-${new Date().toISOString().slice(0, 10)}.json`;
+  // Scarica un export JSON (completo dello studio o solo dati personali).
+  const scaricaExport = async (percorso: string, prefissoFile: string) => {
+    const nomeFile = `${prefissoFile}-${new Date().toISOString().slice(0, 10)}.json`;
     try {
       if (Platform.OS === "web") {
         // Su web non abbiamo expo-sharing: scarichiamo comunque con fetch +
         // header Authorization (mai in query string) e avviamo il download
         // del browser tramite un link temporaneo.
         const headers = await api.authHeader();
-        const res = await fetch(`${api.base}/api/gdpr/export`, { headers: headers as HeadersInit });
+        const res = await fetch(`${api.base}/api${percorso}`, { headers: headers as HeadersInit });
         if (!res.ok) throw new Error(`Errore ${res.status}`);
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
@@ -131,28 +138,61 @@ export default function Impostazioni() {
         document.body.removeChild(a);
         URL.revokeObjectURL(blobUrl);
       } else {
-        await apriDocumentoRemoto("/gdpr/export", nomeFile);
+        await apriDocumentoRemoto(percorso, nomeFile);
       }
     } catch (e: any) {
       Alert.alert("Errore", e.message || "Impossibile esportare i dati. Riprova.");
     }
   };
+  const esportaDatiGdpr = () => scaricaExport("/gdpr/export", "export-gdpr");
+  const esportaDatiPersonali = () => scaricaExport("/gdpr/export-personale", "miei-dati-personali");
 
-  const richiediCancellazioneAccount = () => {
+  const richiediCancellazioneAccount = async () => {
+    let anteprima: { cancella_studio: boolean; parola_conferma: string | null } | null = null;
+    try {
+      anteprima = await api.get("/gdpr/delete-account/anteprima");
+    } catch (e: any) {
+      Alert.alert("Errore", e.message || "Impossibile verificare lo stato dell'account. Riprova.");
+      return;
+    }
+    if (anteprima?.cancella_studio) {
+      setParolaDigitata("");
+      setCancellaStudio({ parola: anteprima.parola_conferma || "CANCELLA" });
+      return;
+    }
     Alert.alert(
       "Cancella account (GDPR)",
-      "Il tuo account personale verrà anonimizzato in modo irreversibile. I dati dello studio (pratiche, clienti) restano disponibili al team. Continuare?",
+      "Il tuo account personale verrà anonimizzato in modo irreversibile. I dati dello studio (pratiche, clienti) restano disponibili al team, perché ci sono altri amministratori. Continuare?",
       [
         { text: "Annulla", style: "cancel" },
         {
           text: "Conferma cancellazione", style: "destructive", onPress: async () => {
-            await api.post("/gdpr/delete-account");
-            Alert.alert("Fatto", "Il tuo account è stato anonimizzato.");
-            logout();
+            try {
+              await api.post("/gdpr/delete-account");
+              Alert.alert("Fatto", "Il tuo account è stato anonimizzato.");
+              logout();
+            } catch (e: any) {
+              Alert.alert("Errore", e.message || "Cancellazione non riuscita. Riprova.");
+            }
           },
         },
       ]
     );
+  };
+
+  const confermaCancellazioneStudio = async () => {
+    if (!cancellaStudio) return;
+    setCancellando(true);
+    try {
+      await api.post("/gdpr/delete-account", { conferma: parolaDigitata.trim() });
+      setCancellaStudio(null);
+      Alert.alert("Fatto", "Account e dati dello studio cancellati definitivamente.");
+      logout();
+    } catch (e: any) {
+      Alert.alert("Errore", e.message || "Cancellazione non riuscita. Riprova.");
+    } finally {
+      setCancellando(false);
+    }
   };
 
   return (
@@ -205,6 +245,7 @@ export default function Impostazioni() {
         <Text style={[s.section, { color: t.onSurfaceSecondary }]}>PRIVACY (GDPR)</Text>
         <Item icon="file-text" label="Informativa sulla privacy" onPress={() => WebBrowser.openBrowserAsync(`${api.base}/static/privacy.html`)} />
         {canGdprAdmin ? <Item icon="download-cloud" label="Esporta tutti i dati dello studio" onPress={esportaDatiGdpr} /> : null}
+        <Item icon="download" label="Esporta i miei dati personali" onPress={esportaDatiPersonali} />
         <Item icon="user-x" label="Richiedi cancellazione account" onPress={richiediCancellazioneAccount} />
 
         <Text style={[s.section, { color: t.onSurfaceSecondary }]}>ASPETTO</Text>
@@ -220,6 +261,48 @@ export default function Impostazioni() {
           </View>
         </View>
       </ScrollView>
+
+      {cancellaStudio ? (
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setCancellaStudio(null)}>
+          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+            <Header variant="hero" title="Cancella account e studio" onBack={() => setCancellaStudio(null)} />
+            <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">
+              <Text style={{ color: t.error, fontSize: 15, fontWeight: "700", marginBottom: SPACING.sm }}>Operazione irreversibile</Text>
+              <Text style={{ color: t.onSurface, fontSize: 14, lineHeight: 20, marginBottom: SPACING.md }}>
+                Sei l&apos;ultimo amministratore dello studio: verranno cancellati definitivamente tutti i dati dello studio (clienti, pratiche, documenti e file caricati, atti, note, scadenze, parcelle, registro attività, logo) e gli account di tutto il team. I backup scadono da soli entro 30 giorni.
+              </Text>
+              <Text style={{ color: t.onSurface, fontSize: 14, lineHeight: 20, marginBottom: SPACING.md }}>
+                Prima di continuare ti consigliamo di esportare i dati dello studio.
+              </Text>
+              {canGdprAdmin ? (
+                <Pressable testID="cancella-esporta-btn" accessibilityRole="button" onPress={esportaDatiGdpr} style={{ borderWidth: 1, borderColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", marginBottom: SPACING.lg }}>
+                  <Text style={{ color: t.brand, fontWeight: "700" }}>Esporta i dati dello studio</Text>
+                </Pressable>
+              ) : null}
+              <Text style={{ color: t.onSurfaceSecondary, fontSize: 12, marginBottom: 6 }}>Per confermare scrivi {cancellaStudio.parola}</Text>
+              <TextInput
+                testID="cancella-conferma-input"
+                accessibilityLabel="Parola di conferma"
+                value={parolaDigitata}
+                onChangeText={setParolaDigitata}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                placeholder={cancellaStudio.parola}
+                placeholderTextColor={t.onSurfaceTertiary}
+                style={{ backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.md, fontSize: 16 }}
+              />
+              {(() => {
+                const ok = parolaDigitata.trim().toUpperCase() === cancellaStudio.parola && !cancellando;
+                return (
+                  <Pressable testID="cancella-studio-btn" accessibilityRole="button" accessibilityState={{ disabled: !ok }} onPress={confermaCancellazioneStudio} disabled={!ok} style={{ marginTop: SPACING.lg, backgroundColor: t.error, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", opacity: ok ? 1 : 0.4 }}>
+                    <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{cancellando ? "Cancellazione..." : "Cancella tutto definitivamente"}</Text>
+                  </Pressable>
+                );
+              })()}
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SwipeBackScreen>
+      ) : null}
     </SafeAreaView>
   );
 }
