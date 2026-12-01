@@ -77,6 +77,9 @@ export default function Profilo() {
     setSavingProfile(true);
     try {
       await api.put("/auth/me", profileForm);
+      // Senza refresh() il nome nell'intestazione (preso da AuthContext)
+      // restava quello vecchio fino al riavvio dell'app.
+      await refresh();
       Alert.alert("Fatto", "Profilo aggiornato.");
       setShowEditProfile(false);
     } catch (e: any) {

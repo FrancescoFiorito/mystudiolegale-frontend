@@ -10,6 +10,7 @@ import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
 import SwipeBackScreen from "@/src/components/SwipeBackScreen";
 import NuovaPraticaForm from "@/src/components/NuovaPraticaForm";
+import { isoToDataIt } from "@/src/utils/formatoItaliano";
 import SwipeToDelete from "@/src/components/SwipeToDelete";
 import { scegliAperturaDocumento } from "@/src/utils/apriDocumentoRemoto";
 import { useApriAtto } from "@/src/utils/apriAtto";
@@ -387,7 +388,7 @@ function SezioneDocumenti() {
               <View style={[s.rowIcon, { backgroundColor: t.surfaceTertiary }]}><Feather name={iconForDoc(d.tipo) as any} size={18} color={t.onSurfaceSecondary} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: t.onSurface, fontWeight: "600" }} numberOfLines={1}>{d.nome}</Text>
-                <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{formatSize(d.dimensione)} · {d.created_at?.slice(0, 10)}</Text>
+                <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{formatSize(d.dimensione)} · {isoToDataIt(d.created_at?.slice(0, 10))}</Text>
               </View>
             </Pressable>
           </SwipeToDelete>
@@ -524,7 +525,7 @@ function SezioneAtti() {
               <View style={{ flex: 1 }}>
                 <Text style={{ color: t.onSurface, fontWeight: "600" }} numberOfLines={1}>{a.titolo}</Text>
                 {a.pratica ? <Text style={{ color: t.onSurfaceSecondary, fontSize: 12, marginTop: 2 }} numberOfLines={1}>{a.pratica.oggetto}</Text> : null}
-                <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>Bozza · {a.created_at?.slice(0, 10)}</Text>
+                <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>Bozza · {isoToDataIt(a.created_at?.slice(0, 10))}</Text>
               </View>
               <Feather name="download" size={16} color={t.onSurfaceTertiary} />
             </Pressable>

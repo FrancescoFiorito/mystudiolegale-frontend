@@ -15,6 +15,7 @@ import OrarioInput from "@/src/components/OrarioInput";
 import PromemoriaInput from "@/src/components/PromemoriaInput";
 import { sincronizzaSeConnesso } from "@/src/utils/calendarioDispositivo";
 import { formatOra, chiaveOrdinamentoOra } from "@/src/utils/orario";
+import { isoToDataIt } from "@/src/utils/formatoItaliano";
 
 const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const DOW = ["L","M","M","G","V","S","D"];
@@ -159,7 +160,7 @@ export default function Calendario() {
       <View style={{ width: 4, backgroundColor: priColor(e.priorita) }} />
       <View style={{ flex: 1, padding: SPACING.md }}>
         <Text style={{ color: t.onSurface, fontWeight: "700" }}>{e.titolo}</Text>
-        <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2, fontVariant: ["tabular-nums"] }}>{e.data} · {formatOra(e.ora)} · {e.categoria}</Text>
+        <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2, fontVariant: ["tabular-nums"] }}>{isoToDataIt(e.data)} · {formatOra(e.ora)} · {e.categoria}</Text>
         {e.pratica ? <Text style={{ color: t.onSurfaceSecondary, fontSize: 12 }} numberOfLines={1}>{e.pratica.oggetto}</Text> : null}
       </View>
       <Pressable onPress={() => apriSposta(e)} accessibilityRole="button" accessibilityLabel="Sposta evento" style={{ padding: SPACING.md, justifyContent: "center" }}>
@@ -215,7 +216,7 @@ export default function Calendario() {
         <View style={[s.monthBar, { backgroundColor: t.surface, borderBottomColor: t.border }]}>
           <Pressable testID="cal-prev" accessibilityRole="button" accessibilityLabel="Precedente" onPress={goPrev}><Feather name="chevron-left" size={22} color={t.onSurface} /></Pressable>
           <Text style={{ color: t.onSurface, fontSize: 16, fontWeight: "700" }}>
-            {view === "Mese" ? `${MONTHS[m]} ${y}` : view === "Settimana" ? `${toISODate(weekDays[0])} → ${toISODate(weekDays[6])}` : toISODate(cursor)}
+            {view === "Mese" ? `${MONTHS[m]} ${y}` : view === "Settimana" ? `${isoToDataIt(toISODate(weekDays[0]))} → ${isoToDataIt(toISODate(weekDays[6]))}` : isoToDataIt(toISODate(cursor))}
           </Text>
           <Pressable testID="cal-next" accessibilityRole="button" accessibilityLabel="Successivo" onPress={goNext}><Feather name="chevron-right" size={22} color={t.onSurface} /></Pressable>
         </View>
@@ -264,7 +265,7 @@ export default function Calendario() {
             </View>
 
             <View style={[s.monthCard, { backgroundColor: t.surface, marginTop: SPACING.md }, SHADOW.card]}>
-              <Text style={{ color: t.onSurface, fontWeight: "800", fontSize: 15, marginBottom: SPACING.sm }}>Eventi del {selectedDay}</Text>
+              <Text style={{ color: t.onSurface, fontWeight: "800", fontSize: 15, marginBottom: SPACING.sm }}>Eventi del {isoToDataIt(selectedDay)}</Text>
               {(evByDay[selectedDay] || []).length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic" }}>Nessun evento</Text> :
                 (evByDay[selectedDay] || []).map((e) => <EventCard key={e.id} e={e} />)}
             </View>
