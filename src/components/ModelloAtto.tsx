@@ -21,6 +21,8 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
   const [risposta, setRisposta] = React.useState<RispostaModello | null>(null);
   const [obsoleta, setObsoleta] = React.useState(false);
   const [errore, setErrore] = React.useState<string | null>(null);
+  // Il backend risponde 422 con `codice` = "credito_zero" quando il credito residuo e' zero: si offre "Genera comunque".
+  const [creditoZero, setCreditoZero] = React.useState(false);
   const [inCorso, setInCorso] = React.useState(false);
   const [copiato, setCopiato] = React.useState(false);
   const scrollRef = React.useRef<ScrollView>(null);
@@ -32,18 +34,22 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
     setObsoleta(true);
   };
 
-  const genera = async () => {
+  const genera = async (comunque = false) => {
     if (inCorso) return;
     setInCorso(true);
     setErrore(null);
+    setCreditoZero(false);
     try {
-      const r = await api.post<RispostaModello>(modello.endpoint, costruisciBody(modello, form));
+      const body = costruisciBody(modello, form);
+      if (comunque) body.genera_con_credito_zero = true;
+      const r = await api.post<RispostaModello>(modello.endpoint, body);
       setRisposta(r);
       setObsoleta(false);
       setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, yRisultato.current - SPACING.md), animated: true }), 150);
       AccessibilityInfo.announceForAccessibility?.("Documento generato");
     } catch (e: any) {
       const m = typeof e?.message === "string" ? e.message : "";
+      setCreditoZero(e?.codice === "credito_zero");
       setErrore(!m || /network request failed|failed to fetch|load failed/i.test(m) ? "Impossibile contattare il server. Controlla la connessione e riprova." : m);
     } finally {
       setInCorso(false);
@@ -135,7 +141,7 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
 
       <Pressable
         testID={`${prefisso}-genera`} accessibilityRole="button" accessibilityLabel="Genera" accessibilityState={{ busy: inCorso, disabled: inCorso }}
-        onPress={genera} disabled={inCorso}
+        onPress={() => genera()} disabled={inCorso}
         style={{ marginTop: SPACING.xl, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 8, opacity: inCorso ? 0.7 : 1 }}
       >
         {inCorso ? <ActivityIndicator size="small" color={t.onBrand} /> : null}
@@ -145,6 +151,13 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
       {errore ? (
         <View testID={`${prefisso}-errore`} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ marginTop: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.md, borderWidth: 1, borderColor: t.error }}>
           <Text selectable style={{ color: t.error, fontSize: 13 }}>{errore}</Text>
+          {creditoZero ? (
+            <Pressable testID={`${prefisso}-genera-comunque`} accessibilityRole="button" accessibilityLabel="Genera comunque" accessibilityState={{ disabled: inCorso }}
+              onPress={() => genera(true)} disabled={inCorso}
+              style={{ marginTop: SPACING.sm, padding: 10, borderRadius: RADIUS.md, borderWidth: 1, borderColor: t.brand, alignItems: "center" }}>
+              <Text style={{ color: t.brand, fontWeight: "700" }}>Genera comunque</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
