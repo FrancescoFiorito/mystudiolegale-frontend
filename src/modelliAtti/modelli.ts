@@ -302,6 +302,7 @@ const INDICE: ModelloAtto = {
   ],
 };
 
+// I default che dipendono dalla data di oggi sono getter: si calcolano quando si apre il modulo (o si aggiunge una riga), non al caricamento dell'app.
 // ---- 5. Lettera di adeguamento del canone ----
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 const mesePrecedente = () => String(new Date().getMonth() === 0 ? 12 : new Date().getMonth());
@@ -349,7 +350,7 @@ const LETTERA: ModelloAtto = {
       campi: [
         testo("canone", "Canone mensile (€)", { obbligatorio: true, aiuto: "Es. 500,00 oppure 1.234,56." }),
         {
-          tipo: "scelta", key: "mese_indice", label: "Mese dell'indice ISTAT", default: mesePrecedente(), invio: "numero",
+          tipo: "scelta", key: "mese_indice", label: "Mese dell'indice ISTAT", get default() { return mesePrecedente(); }, invio: "numero",
           opzioni: MESI.map((m, i) => ({ value: String(i + 1), label: m })),
         },
         { tipo: "numero", key: "anno_indice", label: "Anno dell'indice ISTAT", invio: "intero", aiuto: "Se lasci vuoto si usano i dodici mesi che finiscono il mese prima della data." },
@@ -862,7 +863,7 @@ const SFRATTO: ModelloAtto = {
           tipo: "lista", key: "canoni", label: "Canoni non pagati", etichettaAggiungi: "Aggiungi un periodo", nomeVoce: "periodo", min: 1, max: 20,
           campi: [
             { tipo: "scelta", key: "mese_dal", label: "Dal mese", default: "1", invio: "numero", opzioni: MESI_OPZ },
-            { tipo: "numero", key: "anno_dal", label: "Dall'anno", invio: "intero", default: String(new Date().getFullYear()) },
+            { tipo: "numero", key: "anno_dal", label: "Dall'anno", invio: "intero", get default() { return String(new Date().getFullYear()); } },
             { tipo: "scelta", key: "mese_al", label: "Al mese", default: "0", invio: "numero", opzioni: [{ value: "0", label: "Solo il mese iniziale" }, ...MESI_OPZ] },
             { tipo: "numero", key: "anno_al", label: "All'anno", invio: "intero", mostraSe: (r) => r.mese_al !== "0" },
             { tipo: "testo", key: "importo_mensile", label: "Importo mensile (€)" },
@@ -965,7 +966,7 @@ const DECRETO_INGIUNTIVO: ModelloAtto = {
           campi: [
             { tipo: "scelta", key: "tipo", label: "Documento", default: "fattura", opzioni: [{ value: "fattura", label: "Fattura" }, { value: "acconto", label: "Acconto" }] },
             { tipo: "testo", key: "numero", label: "Numero" },
-            { tipo: "data", key: "data", label: "Del", default: oggiIso() },
+            { tipo: "data", key: "data", label: "Del", get default() { return oggiIso(); } },
             { tipo: "testo", key: "importo", label: "Importo", default: "0,00", obbligatorio: true },
             { tipo: "testoLungo", key: "descrizione", label: "Descrizione" },
           ] as CampoRigaLista[],

@@ -9,7 +9,7 @@ import DataInput from "@/src/components/DataInput";
 import SelectInput from "@/src/components/SelectInput";
 import ListaInput from "@/src/components/ListaInput";
 import EsportaDocumento from "@/src/components/EsportaDocumento";
-import { costruisciBody, modulaIniziale } from "@/src/modelliAtti/corpo";
+import { costruisciBody, modulaIniziale, riallineaScelte } from "@/src/modelliAtti/corpo";
 import type { CampoModello, ModelloAtto as Modello, Modulo, RispostaModello } from "@/src/modelliAtti/tipi";
 
 // Modulo generico dei modelli di atti: disegna i campi descritti in `modello`, chiama l'endpoint,
@@ -28,7 +28,7 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
   const prefisso = `modello-${modello.id}`;
 
   const imposta = (key: string, v: any) => {
-    setForm((f) => ({ ...f, [key]: v }));
+    setForm((f) => riallineaScelte(modello, { ...f, [key]: v }));
     setObsoleta(true);
   };
 
