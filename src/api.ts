@@ -25,11 +25,14 @@ async function req<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
   const res = await fetch(url, { ...opts, headers });
   if (!res.ok) {
     let msg = `Errore ${res.status}`;
+    let codice: string | undefined;
     try {
       const j = await res.json();
       msg = messaggioErrore(j.detail, msg);
+      if (typeof j.codice === "string") codice = j.codice;
     } catch {}
-    throw new Error(msg);
+    // `codice` (facoltativo) e' un identificatore leggibile dalla macchina, es. "credito_zero" (modelli di atti).
+    throw Object.assign(new Error(msg), codice ? { codice } : {});
   }
   const ct = res.headers.get("content-type") || "";
   if (ct.includes("application/json")) return res.json();
