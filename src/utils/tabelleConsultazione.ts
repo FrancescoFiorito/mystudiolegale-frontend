@@ -268,7 +268,7 @@ function valoreDanno(s: SezioneTab, riga: string[]): string {
   for (let j = 1; j < s.colonne.length; j++) {
     const c = s.colonne[j];
     const v = t(riga[j]);
-    if (!v) continue;
+    if (!v || !c) continue;
     if (t(c.etichetta) === "%" && parti.length) { parti[parti.length - 1] += ` (${v})`; continue; }
     parti.push(`${NOMI_COLONNE_DANNO[c.chiave] || t(c.etichetta)} ${v}`);
   }
@@ -294,9 +294,14 @@ function righeParametri(s: SezioneTab): { etichetta: string; valore: string }[] 
       const min = gruppo.map((r) => t(r[j])).find((c) => /^Min:/i.test(c));
       const max = gruppo.map((r) => t(r[j])).find((c) => /^Max:/i.test(c));
       const estremi = unisci([min && min.replace(/^Min:\s*/i, "min "), max && max.replace(/^Max:\s*/i, "max ")], ", ");
-      celle.push(`${t(s.colonne[j].etichetta)}: ${medio}${estremi ? ` (${estremi})` : ""}`);
+      celle.push(`${t(s.colonne[j]?.etichetta)}: ${medio}${estremi ? ` (${estremi})` : ""}`);
     }
     out.push({ etichetta: fase, valore: unisci(celle) || "-" });
+  }
+  // Righe oltre l'ultimo blocco dichiarato: non si perdono in silenzio, ognuna diventa una voce a sé.
+  for (const riga of s.righe.slice(i)) {
+    const celle = riga.slice(1).map(t).filter((c) => c && c !== "-");
+    out.push({ etichetta: t(riga[0]) || "-", valore: unisci(celle) || "-" });
   }
   return out;
 }
@@ -356,8 +361,8 @@ export function esportazioneTabella(id: TabellaId, r: RispostaTab, o: OpzioniEsp
         const parti: string[] = [];
         let ultimo = "";
         for (let j = 2; j < s0.colonne.length; j++) {
-          const g = gruppoBreve(s0.colonne[j].gruppo);
-          const lab = t(s0.colonne[j].etichetta);
+          const g = gruppoBreve(s0.colonne[j]?.gruppo);
+          const lab = t(s0.colonne[j]?.etichetta);
           parti.push(`${g && g !== ultimo ? `${g} ` : ""}${lab} ${t(riga[j])}`);
           ultimo = g;
         }
@@ -372,7 +377,7 @@ export function esportazioneTabella(id: TabellaId, r: RispostaTab, o: OpzioniEsp
     case "inflazione-titoli-di-stato":
       sezioni = sezioniVere.map((s) => sez(t(s.titolo) || null, s.righe.map((riga) => ({
         etichetta: t(riga[0]),
-        valore: unisci(riga.slice(1).map((c, i) => (t(c) ? `${t(s.colonne[i + 1].etichetta)} ${t(c)}` : ""))) || "-",
+        valore: unisci(riga.slice(1).map((c, i) => (t(c) ? `${t(s.colonne[i + 1]?.etichetta)} ${t(c)}` : ""))) || "-",
       }))));
       break;
     case "interessi-legali": {
@@ -416,7 +421,7 @@ export function esportazioneTabella(id: TabellaId, r: RispostaTab, o: OpzioniEsp
     }
     case "parametri-forensi": {
       // Solo la tabella scelta (l'elenco non si esporta).
-      if (!r.sezioni.some((s) => s.blocchi_righe) && !(r.sezioni[0]?.colonne.length > 2)) return null;
+      if (!r.sezioni.some((s) => s.blocchi_righe) && !((r.sezioni[0]?.colonne?.length ?? 0) > 2)) return null;
       sottotitolo = t(r.sottotitolo) || sottotitolo;
       sezioni = sezioniVere.map((s) => sez(t(r.titolo) || null, righeParametri(s)));
       break;
@@ -443,7 +448,7 @@ export function esportazioneTabella(id: TabellaId, r: RispostaTab, o: OpzioniEsp
       sottotitolo = eb && ei ? `Punto base ${t(eb.valore)} — indennità giornaliera ${t(ei.valore)}` : sottotitolo;
       sezioni = [sez(t(s0.titolo) || null, s0.righe.map((riga) => ({
         etichetta: `Età ${t(riga[0])}`,
-        valore: unisci(riga.slice(1).map((c, i) => (t(c) ? `${puntiEtichetta(s0.colonne[i + 1].etichetta)} ${t(c)}` : ""))) || "-",
+        valore: unisci(riga.slice(1).map((c, i) => (t(c) ? `${puntiEtichetta(t(s0.colonne[i + 1]?.etichetta))} ${t(c)}` : ""))) || "-",
       })))];
       break;
     }
@@ -473,7 +478,7 @@ export function esportazioneTabella(id: TabellaId, r: RispostaTab, o: OpzioniEsp
       sottotitolo = unisci([nomeTab, nomeCat], " – ") || null;
       const chi = (v: RispostaSpese["sezioni"][number]["voci"][number]) => {
         const p = v.pct_proprietario, i = v.pct_inquilino;
-        const lato = (nome: string, pct: number | null) => (pct == null ? "" : pct === 100 ? nome : `${nome} ${pct}%`);
+        const lato = (nome: string, pct: number | null) => (pct == null || !Number.isFinite(pct) || pct < 0 || pct > 100 ? "" : pct === 100 ? nome : `${nome} ${pct}%`);
         return unisci([lato("Proprietario", p), lato("Inquilino", i)]);
       };
       sezioni = g.sezioni.map((s) => sez(s.nome, s.voci.map((v) => ({ etichetta: t(v.voce), valore: chi(v) || "-" }))));

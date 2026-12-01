@@ -30,6 +30,34 @@ export function parseNumeroIt(v: string | null | undefined): number {
   return Number(s) || 0;
 }
 
+// Versione rigorosa per i moduli che inviano numeri al server: restituisce null (mai un valore
+// troncato) se il testo non è un numero valido. Regola italiana: con la virgola i punti sono
+// migliaia e la virgola è il decimale ("10.000,50" -> 10000.5); solo punti nel formato migliaia
+// ("10.000") -> migliaia; altrimenti un solo punto è decimale ("10.5" -> 10.5). Gli spazi si ignorano.
+export function parseNumeroItRigoroso(v: string | null | undefined): number | null {
+  const s = String(v ?? "").replace(/[\s\u00a0]/g, "");
+  if (!s) return null;
+  let norm: string;
+  if (s.includes(",")) {
+    if (!/^[+-]?(\d+|\d{1,3}(\.\d{3})+),\d+$/.test(s)) return null;
+    norm = s.replace(/\./g, "").replace(",", ".");
+  } else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) {
+    norm = s.replace(/\./g, "");
+  } else if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+    norm = s;
+  } else {
+    return null;
+  }
+  const n = Number(norm);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Come sopra, ma accetta solo numeri interi ("1,5" e "12abc" -> null).
+export function parseInteroItRigoroso(v: string | null | undefined): number | null {
+  const n = parseNumeroItRigoroso(v);
+  return n !== null && Number.isSafeInteger(n) ? n : null;
+}
+
 export function isoToDataIt(iso: string | null | undefined): string {
   if (!iso) return "";
   const [y, m, d] = iso.split("-");

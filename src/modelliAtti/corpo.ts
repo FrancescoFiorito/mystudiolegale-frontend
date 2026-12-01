@@ -1,7 +1,7 @@
 // Costruzione (pura) del modulo iniziale e del corpo della richiesta di un modello di atto.
 import type { CampoRigaLista } from "@/src/components/ListaInput";
 import { rigaVuota } from "@/src/components/ListaInput";
-import { parseNumeroIt } from "@/src/utils/formatoItaliano";
+import { parseInteroItRigoroso, parseNumeroItRigoroso } from "@/src/utils/formatoItaliano";
 import type { CampoModello, ModelloAtto, Modulo } from "./tipi";
 
 const due = (n: number) => (n < 10 ? "0" + n : String(n));
@@ -31,7 +31,7 @@ export function modulaIniziale(m: ModelloAtto): Modulo {
 
 // Valore di un singolo campo (di primo livello o di una riga) come lo vuole il server;
 // `undefined` = non inviarlo.
-function valoreCampo(c: { tipo: string; invio?: string; omettiSeVuoto?: boolean; vuotaOggi?: boolean }, v: any, oggi: string): unknown {
+function valoreCampo(c: { tipo: string; label?: string; invio?: string; omettiSeVuoto?: boolean; vuotaOggi?: boolean }, v: any, oggi: string): unknown {
   switch (c.tipo) {
     case "bool":
       return v === true || v === "true";
@@ -42,8 +42,11 @@ function valoreCampo(c: { tipo: string; invio?: string; omettiSeVuoto?: boolean;
     case "numero": {
       const s = String(v ?? "").trim();
       if (!s) return undefined;
-      if (c.invio === "numero") return parseNumeroIt(s);
-      if (c.invio === "intero") return parseInt(s, 10);
+      if (c.invio === "numero" || c.invio === "intero") {
+        const n = c.invio === "numero" ? parseNumeroItRigoroso(s) : parseInteroItRigoroso(s);
+        if (n === null) throw new Error(`«${c.label ?? "Campo"}»: ${c.invio === "numero" ? "inserisci un numero valido (es. 1.234,56)" : "inserisci un numero intero"}.`);
+        return n;
+      }
       return s;
     }
     case "scelta": {
@@ -76,6 +79,29 @@ function righeLista(c: Extract<CampoModello, { tipo: "lista" }>, righe: Record<s
     }
     return out;
   });
+}
+
+// Dopo una modifica del modulo, le scelte di una riga con opzioni dipendenti dal modulo (es. la voce
+// della notula, che cambia col modello) non devono restare su un valore che il nuovo elenco non ha:
+// si riporta il default se presente nelle nuove opzioni, altrimenti la prima opzione.
+export function riallineaScelte(m: ModelloAtto, f: Modulo): Modulo {
+  let out = f;
+  for (const c of tuttiICampi(m)) {
+    if (c.tipo !== "lista" || !Array.isArray(f[c.key])) continue;
+    const dinamiche = c.campi.filter((k) => k.tipo === "scelta" && typeof k.opzioni === "function");
+    if (!dinamiche.length) continue;
+    const righe = (f[c.key] as Record<string, string>[]).map((r) => {
+      let nuova = r;
+      for (const k of dinamiche) {
+        if (k.tipo !== "scelta" || typeof k.opzioni !== "function") continue;
+        const valide = k.opzioni(f).map((o) => o.value);
+        if (valide.length && !valide.includes(r[k.key])) nuova = { ...nuova, [k.key]: k.default && valide.includes(k.default) ? k.default : valide[0] };
+      }
+      return nuova;
+    });
+    if (righe.some((r, i) => r !== f[c.key][i])) out = { ...out, [c.key]: righe };
+  }
+  return out;
 }
 
 export function costruisciBody(m: ModelloAtto, f: Modulo, oggi: string = oggiIso()): Record<string, unknown> {
