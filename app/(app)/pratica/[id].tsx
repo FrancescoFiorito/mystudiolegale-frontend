@@ -1,6 +1,9 @@
 
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
+import { ruoloContenitore } from "@/src/utils/ruolo";
+import { aggiungiFile } from "@/src/utils/fileForm";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
@@ -72,7 +75,7 @@ export default function PraticaDetail() {
       setShowEdit(false);
       load();
     } catch (e: any) {
-      Alert.alert("Errore", e.message);
+      avviso("Errore", e.message);
     } finally {
       setSavingEdit(false);
     }
@@ -81,7 +84,7 @@ export default function PraticaDetail() {
   const STATI_PRATICA = ["Aperta", "Chiusa", "Archiviata"] as const;
 
   const cambiaStato = () => {
-    Alert.alert(
+    avviso(
       "Cambia stato pratica",
       `Stato attuale: ${pratica.stato}`,
       [
@@ -94,7 +97,7 @@ export default function PraticaDetail() {
               await api.put(`/pratiche/${id}`, aggiornata);
               setPratica({ ...pratica, stato: st });
             } catch (e: any) {
-              Alert.alert("Errore", e.message || "Impossibile cambiare lo stato. Riprova.");
+              avviso("Errore", e.message || "Impossibile cambiare lo stato. Riprova.");
             }
           },
         })),
@@ -136,7 +139,7 @@ export default function PraticaDetail() {
       }
       setShowAdd(false); load();
     } catch (e: any) {
-      Alert.alert("Errore", e.message || String(e));
+      avviso("Errore", e.message || String(e));
     } finally {
       setSavingAdd(false);
     }
@@ -155,13 +158,12 @@ export default function PraticaDetail() {
       const file = res.assets[0];
       setUploading(true);
       const form = new FormData();
-      // @ts-ignore
-      form.append("file", { uri: file.uri, name: file.name || "documento", type: file.mimeType || "application/octet-stream" });
+      await aggiungiFile(form, "file", file);
       form.append("pratica_id", String(id));
       await api.upload("/documenti/upload", form);
       load();
     } catch (e: any) {
-      Alert.alert("Errore upload", e.message || "Impossibile caricare il file");
+      avviso("Errore upload", e.message || "Impossibile caricare il file");
     } finally {
       setUploading(false);
     }
@@ -183,7 +185,7 @@ export default function PraticaDetail() {
       await load();
       apriPdfParcella(p);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile emettere la parcella. Riprova.");
+      avviso("Errore", e.message || "Impossibile emettere la parcella. Riprova.");
     }
   };
 
@@ -193,14 +195,14 @@ export default function PraticaDetail() {
   };
 
   const eliminaDocumento = (doc: any) => {
-    Alert.alert("Elimina documento", `Eliminare "${doc.nome}"?`, [
+    avviso("Elimina documento", `Eliminare "${doc.nome}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/documenti/${doc.id}`); load(); } },
     ]);
   };
 
   const eliminaScadenza = (sc: any) => {
-    Alert.alert("Elimina scadenza", `Eliminare "${sc.titolo}"?`, [
+    avviso("Elimina scadenza", `Eliminare "${sc.titolo}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/scadenze/${sc.id}`); sincronizzaSeConnesso(); load(); } },
     ]);
@@ -209,14 +211,14 @@ export default function PraticaDetail() {
   const { scegli: apriAtto } = useApriAtto();
 
   const eliminaAtto = (a: any) => {
-    Alert.alert("Elimina atto", `Eliminare "${a.titolo}"?`, [
+    avviso("Elimina atto", `Eliminare "${a.titolo}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/atti/${a.id}`); load(); } },
     ]);
   };
 
   const deletePratica = () => {
-    Alert.alert("Elimina pratica", "Sei sicuro di voler eliminare questa pratica? L'operazione non è reversibile.", [
+    avviso("Elimina pratica", "Sei sicuro di voler eliminare questa pratica? L'operazione non è reversibile.", [
       { text: "Annulla", style: "cancel" },
       {
         text: "Elimina",
@@ -226,7 +228,7 @@ export default function PraticaDetail() {
             await api.del(`/pratiche/${id}`);
             router.back();
           } catch (e: any) {
-            Alert.alert("Errore", e.message || "Impossibile eliminare la pratica. Riprova.");
+            avviso("Errore", e.message || "Impossibile eliminare la pratica. Riprova.");
           }
         },
       },
@@ -375,7 +377,7 @@ export default function PraticaDetail() {
             <>
               {atti.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic" }}>Nessun atto generato</Text> :
                 atti.map((a) => (
-                  <Pressable key={a.id} testID={`atto-apri-${a.id}`} accessibilityRole="button" accessibilityLabel={`Apri atto ${a.titolo}`} onPress={() => apriAtto(a)} style={[{ flexDirection: "row", alignItems: "center", gap: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: t.surface, marginBottom: SPACING.sm }, SHADOW.card]}>
+                  <Pressable key={a.id} testID={`atto-apri-${a.id}`} accessibilityRole={ruoloContenitore} accessibilityLabel={`Apri atto ${a.titolo}`} onPress={() => apriAtto(a)} style={[{ flexDirection: "row", alignItems: "center", gap: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: t.surface, marginBottom: SPACING.sm }, SHADOW.card]}>
                     <View style={[s.docIcon, { backgroundColor: t.brandSecondary }]}><Feather name="file-text" size={16} color={t.brand} /></View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: t.onSurface, fontWeight: "600" }} numberOfLines={1}>{a.titolo}</Text>
@@ -390,7 +392,7 @@ export default function PraticaDetail() {
             <>
               {documenti.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic" }}>Nessun documento nel fascicolo</Text> :
                 documenti.map((d) => (
-                  <Pressable key={d.id} accessibilityRole="button" onPress={() => apriDocumento(d)} style={[{ flexDirection: "row", alignItems: "center", gap: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: t.surface, marginBottom: SPACING.sm }, SHADOW.card]}>
+                  <Pressable key={d.id} accessibilityRole={ruoloContenitore} onPress={() => apriDocumento(d)} style={[{ flexDirection: "row", alignItems: "center", gap: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: t.surface, marginBottom: SPACING.sm }, SHADOW.card]}>
                     <View style={[s.docIcon, { backgroundColor: t.brandSecondary }]}><Feather name="file-text" size={16} color={t.brand} /></View>
                     <Text style={{ flex: 1, color: t.onSurface, fontWeight: "600" }} numberOfLines={1}>{d.nome}</Text>
                     <Pressable accessibilityRole="button" accessibilityLabel="Elimina documento" onPress={() => eliminaDocumento(d)} hitSlop={8}><Feather name="trash-2" size={16} color={t.error} /></Pressable>

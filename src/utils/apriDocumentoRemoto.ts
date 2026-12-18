@@ -11,7 +11,8 @@
 // nella cache dell'app con expo-file-system e lo apriamo/condividiamo con il
 // foglio di condivisione di sistema (expo-sharing): da lì l'utente può
 // visualizzarlo, salvarlo o inoltrarlo, senza che il token compaia mai in un URL.
-import { Alert, Linking, Platform } from "react-native";
+import { Linking, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { api } from "@/src/api";
@@ -19,15 +20,6 @@ import { messaggioDaCorpo } from "@/src/utils/messaggioErrore";
 
 function sanitizeFileName(nome: string) {
   return (nome || "documento").replace(/[\\/]/g, "_");
-}
-
-// Su web `Alert.alert` di React Native non mostra nulla: si usa `window.alert`.
-function avviso(titolo: string, messaggio: string) {
-  if (Platform.OS === "web") {
-    if (typeof window !== "undefined") window.alert(`${titolo}\n${messaggio}`);
-    return;
-  }
-  Alert.alert(titolo, messaggio);
 }
 
 // Messaggio del server (`detail`) letto dal corpo della risposta di errore.
@@ -81,7 +73,7 @@ export async function apriDocumentoRemoto(path: string, nomeFile: string) {
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(dest.uri);
     } else {
-      Alert.alert("Scaricato", `File salvato in ${dest.uri}`);
+      avviso("Scaricato", `File salvato in ${dest.uri}`);
     }
   } catch (e: any) {
     avviso("Errore", messaggioDaEccezione(e, "Impossibile aprire il file"));
@@ -108,7 +100,7 @@ async function apriInBrowser(viewLinkPath: string) {
 // temporaneo (es. `/documenti/${id}/view-link`), `downloadPath` quello GET
 // per lo scaricamento vero e proprio (es. `/documenti/${id}/download`).
 export function scegliAperturaDocumento(downloadPath: string, viewLinkPath: string, nomeFile: string) {
-  Alert.alert(nomeFile, "Cosa vuoi fare con questo file?", [
+  avviso(nomeFile, "Cosa vuoi fare con questo file?", [
     { text: "Annulla", style: "cancel" },
     { text: "Visualizza", onPress: () => apriInBrowser(viewLinkPath) },
     { text: "Scarica o condividi", onPress: () => apriDocumentoRemoto(downloadPath, nomeFile) },
@@ -152,7 +144,7 @@ export async function apriDocumentoRemotoPost(path: string, body: unknown, nomeF
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(dest.uri);
   } else {
-    Alert.alert("Scaricato", `File salvato in ${dest.uri}`);
+    avviso("Scaricato", `File salvato in ${dest.uri}`);
   }
   return { filigrana, nomeFile };
 }

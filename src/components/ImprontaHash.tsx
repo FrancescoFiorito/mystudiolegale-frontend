@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, Platform, Alert } from "react-native";
+import { View, Text, Pressable, TextInput, ActivityIndicator, Platform } from "react-native";
+import { avviso as mostraAvviso } from "@/src/utils/avviso";
 import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
@@ -56,7 +57,7 @@ export default function ImprontaHash() {
   const vista = vistaHash(stato);
   const modo = stato.modo;
   const copia = async (testo: string, cosa: string) => {
-    try { await Clipboard.setStringAsync(testo); Alert.alert("Copiato", cosa); } catch {}
+    try { await Clipboard.setStringAsync(testo); mostraAvviso("Copiato", cosa); } catch {}
   };
   const togli = (i: number) => {
     const nome = stato.file[i].nome;

@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TextInput, Pressable } from "react-native";
+import { View, Text, TextInput, Pressable, Platform } from "react-native";
+import CampoWeb from "@/src/components/campoWeb";
 import { useTheme } from "@/src/ThemeContext";
 import { SPACING, RADIUS } from "@/src/theme";
 
@@ -32,7 +33,11 @@ export default function OrarioInput({ value, onChange }: { value: string | null;
           <Text style={{ color: !tuttoIlGiorno ? t.onBrand : t.onSurfaceSecondary, fontWeight: "600", fontSize: 13 }}>Orario specifico</Text>
         </Pressable>
       </View>
-      {!tuttoIlGiorno ? (
+      {!tuttoIlGiorno && Platform.OS === "web" ? (
+        <View style={{ marginTop: SPACING.sm }}>
+          <CampoWeb tipo="time" value={value || ""} onChange={(v) => onChange(v || "09:00")} testID="orario-input" accessibilityLabel="Orario specifico, formato HH:MM" />
+        </View>
+      ) : !tuttoIlGiorno ? (
         <TextInput
           testID="orario-input"
           accessibilityLabel="Orario specifico, formato HH:MM"

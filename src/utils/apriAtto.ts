@@ -1,5 +1,5 @@
-import { Alert } from "react-native";
 import { useRouter } from "expo-router";
+import { avviso } from "@/src/utils/avviso";
 import { useAuth } from "@/src/AuthContext";
 import { scegliAperturaDocumento } from "@/src/utils/apriDocumentoRemoto";
 
@@ -21,7 +21,7 @@ export function useApriAtto() {
 
   const word = (a: AttoRef) => {
     if (gratuito) {
-      Alert.alert("Formato Word", "Il formato Word è disponibile con i piani Pro e Studio.", [
+      avviso("Formato Word", "Il formato Word è disponibile con i piani Pro e Studio.", [
         { text: "Chiudi", style: "cancel" },
         { text: "Vedi i piani", onPress: () => router.push({ pathname: "/(app)/profilo", params: { piano: "1" } }) },
       ]);
@@ -32,7 +32,7 @@ export function useApriAtto() {
 
   // Chiede quale formato aprire (per le liste di atti).
   const scegli = (a: AttoRef) =>
-    Alert.alert(a.tipo, "In quale formato vuoi aprire l'atto?", [
+    avviso(a.tipo, "In quale formato vuoi aprire l'atto?", [
       { text: "Annulla", style: "cancel" },
       { text: "PDF", onPress: () => pdf(a) },
       { text: "Word", onPress: () => word(a) },

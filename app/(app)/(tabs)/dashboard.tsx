@@ -1,5 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable, Modal, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable, Modal, KeyboardAvoidingView, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
+import { ruoloContenitore } from "@/src/utils/ruolo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams, useNavigation, useFocusEffect } from "expo-router";
@@ -112,7 +114,7 @@ export default function Dashboard() {
       // problema di swipe/back da gestire qui.
       router.push({ pathname: "/(app)/archivio", params: { tab: "pratiche", _t: String(Date.now()) } });
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSavingPratica(false);
     }
@@ -199,7 +201,7 @@ export default function Dashboard() {
       />
 
       <Modal visible={showMenu} transparent animationType="fade" onRequestClose={() => setShowMenu(false)}>
-        <Pressable style={s.menuBackdrop} accessibilityRole="button" accessibilityLabel="Chiudi il menù" onPress={() => setShowMenu(false)}>
+        <Pressable style={s.menuBackdrop} accessibilityRole={ruoloContenitore} accessibilityLabel="Chiudi il menù" onPress={() => setShowMenu(false)}>
           <View style={[s.menuCard, { backgroundColor: t.surface }, SHADOW.floating]}>
             <Pressable testID="quickmenu-notifiche" accessibilityRole="button" onPress={() => { setShowMenu(false); router.push("/(app)/notifiche"); }} style={s.menuItem}>
               <Feather name="bell" size={17} color={t.onSurfaceSecondary} />
@@ -229,7 +231,7 @@ export default function Dashboard() {
           <Stat testID="stat-scadenze-settimana" label="Questa settimana" value={data.scadenze_settimana} icon="clock" color={t.warning} bg={t.mode === "dark" ? t.surfaceTertiary : "#FFFBEB"} onPress={() => router.push({ pathname: "/(app)/calendario", params: { view: "Settimana", _t: String(Date.now()) } })} />
         </View>
 
-        <Pressable testID="prossimi-impegni-card" accessibilityRole="button" accessibilityLabel="Prossimi impegni, apri il calendario" onPress={() => router.push({ pathname: "/(app)/calendario", params: { view: "Mese", _t: String(Date.now()) } })} style={[s.calCard, { backgroundColor: t.surface }, SHADOW.card]}>
+        <Pressable testID="prossimi-impegni-card" accessibilityRole={ruoloContenitore} accessibilityLabel="Prossimi impegni, apri il calendario" onPress={() => router.push({ pathname: "/(app)/calendario", params: { view: "Mese", _t: String(Date.now()) } })} style={[s.calCard, { backgroundColor: t.surface }, SHADOW.card]}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: SPACING.sm }}>
             <Text style={{ color: t.onSurface, fontWeight: "800", fontSize: 14 }}>Prossimi impegni</Text>
             <Feather name="chevron-right" size={16} color={t.onSurfaceTertiary} />

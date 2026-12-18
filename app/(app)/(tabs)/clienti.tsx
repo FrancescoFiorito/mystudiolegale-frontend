@@ -1,6 +1,7 @@
 
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -70,11 +71,11 @@ export default function Clienti() {
   const create = async () => {
     if (form.tipo === "azienda") {
       if (!form.ragione_sociale.trim()) {
-        Alert.alert("Ragione sociale mancante", "Inserisci la ragione sociale del cliente.");
+        avviso("Ragione sociale mancante", "Inserisci la ragione sociale del cliente.");
         return;
       }
     } else if (!form.nome.trim() || !form.cognome.trim()) {
-      Alert.alert("Dati mancanti", "Inserisci nome e cognome del cliente.");
+      avviso("Dati mancanti", "Inserisci nome e cognome del cliente.");
       return;
     }
     setSaving(true);
@@ -86,7 +87,7 @@ export default function Clienti() {
         returnToPratica(nuovo.id);
       }
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSaving(false);
     }
@@ -105,7 +106,7 @@ export default function Clienti() {
 
   const eliminaCliente = (c: any) => {
     const name = c.ragione_sociale || `${c.nome} ${c.cognome || ""}`.trim();
-    Alert.alert("Elimina cliente", `Eliminare "${name}"?`, [
+    avviso("Elimina cliente", `Eliminare "${name}"?`, [
       { text: "Annulla", style: "cancel" },
       {
         text: "Elimina",

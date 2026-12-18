@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, Alert, StyleProp, ViewStyle } from "react-native";
+import { Pressable, Text, StyleProp, ViewStyle } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { useTheme } from "@/src/ThemeContext";
 import { PASSWORD_REQUIREMENTS_TITLE, PASSWORD_REQUIREMENTS_TEXT } from "@/src/utils/passwordPolicy";
 
@@ -13,7 +14,7 @@ export default function PasswordHint({ style }: { style?: StyleProp<ViewStyle> }
       testID="password-hint-button"
       accessibilityRole="button"
       accessibilityLabel="Requisiti della password"
-      onPress={() => Alert.alert(PASSWORD_REQUIREMENTS_TITLE, PASSWORD_REQUIREMENTS_TEXT)}
+      onPress={() => avviso(PASSWORD_REQUIREMENTS_TITLE, PASSWORD_REQUIREMENTS_TEXT)}
       hitSlop={10}
       style={[
         {

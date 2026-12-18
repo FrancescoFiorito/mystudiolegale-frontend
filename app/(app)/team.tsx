@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -22,7 +23,7 @@ export default function Team() {
       const r = await api.get("/team");
       setMembri(r.membri);
     } catch (e: any) {
-      Alert.alert("Accesso negato", e.message || "Non hai i permessi per gestire il team");
+      avviso("Accesso negato", e.message || "Non hai i permessi per gestire il team");
       router.back();
     }
   }, [router]);
@@ -37,7 +38,7 @@ export default function Team() {
   };
 
   const rimuovi = (m: any) => {
-    Alert.alert("Rimuovi membro", `Rimuovere ${m.email} dallo studio?`, [
+    avviso("Rimuovi membro", `Rimuovere ${m.email} dallo studio?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Rimuovi", style: "destructive", onPress: async () => { await api.del(`/team/${m.id}`); load(); } },
     ]);

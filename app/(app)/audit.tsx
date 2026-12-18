@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -27,7 +28,7 @@ export default function AuditLog() {
       const q = filtro ? `?entita=${filtro}` : "";
       setLogs(await api.get(`/audit-log${q}`));
     } catch (e: any) {
-      Alert.alert("Accesso negato", e.message || "Non hai i permessi per vedere il registro attività");
+      avviso("Accesso negato", e.message || "Non hai i permessi per vedere il registro attività");
       router.back();
     }
   }, [filtro, router]);

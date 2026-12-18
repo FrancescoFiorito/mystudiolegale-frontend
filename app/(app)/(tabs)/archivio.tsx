@@ -1,5 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
+import { aggiungiFile } from "@/src/utils/fileForm";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams, useNavigation, useFocusEffect } from "expo-router";
@@ -186,7 +188,7 @@ function SezionePratiche({
       setClienteQ("");
       load();
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSaving(false);
     }
@@ -211,7 +213,7 @@ function SezionePratiche({
   const statoColor = (st: string) => st === "Aperta" ? t.success : st === "Chiusa" ? t.error : t.onSurfaceTertiary;
 
   const eliminaPratica = (p: any) => {
-    Alert.alert("Elimina pratica", `Eliminare "${p.oggetto}"?`, [
+    avviso("Elimina pratica", `Eliminare "${p.oggetto}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/pratiche/${p.id}`); load(); } },
     ]);
@@ -331,13 +333,12 @@ function SezioneDocumenti() {
       const file = res.assets[0];
       setUploading(true);
       const form = new FormData();
-      // @ts-ignore - RN FormData file shape
-      form.append("file", { uri: file.uri, name: file.name || "documento", type: file.mimeType || "application/octet-stream" });
+      await aggiungiFile(form, "file", file);
       if (cartellaCorrente) form.append("cartella_id", cartellaCorrente);
       await api.upload("/documenti/upload", form);
       load();
     } catch (e: any) {
-      Alert.alert("Errore upload", e.message || "Impossibile caricare il file");
+      avviso("Errore upload", e.message || "Impossibile caricare il file");
     } finally {
       setUploading(false);
     }
@@ -348,7 +349,7 @@ function SezioneDocumenti() {
   };
 
   const eliminaDocumento = async (doc: any) => {
-    Alert.alert("Elimina documento", `Eliminare "${doc.nome}"?`, [
+    avviso("Elimina documento", `Eliminare "${doc.nome}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/documenti/${doc.id}`); load(); } },
     ]);
@@ -423,7 +424,7 @@ function SezioneParcelle() {
       await load();
       openPdf(p);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile emettere la parcella. Riprova.");
+      avviso("Errore", e.message || "Impossibile emettere la parcella. Riprova.");
     }
   };
 
@@ -433,7 +434,7 @@ function SezioneParcelle() {
   };
 
   const eliminaParcella = (p: any) => {
-    Alert.alert("Elimina parcella", `Eliminare "${p.titolo || "questa parcella"}"?`, [
+    avviso("Elimina parcella", `Eliminare "${p.titolo || "questa parcella"}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/parcelle/${p.id}`); load(); } },
     ]);
@@ -504,7 +505,7 @@ function SezioneAtti() {
   const { scegli: apriAtto } = useApriAtto();
 
   const eliminaAtto = (a: any) => {
-    Alert.alert("Elimina atto", `Eliminare "${a.titolo}"?`, [
+    avviso("Elimina atto", `Eliminare "${a.titolo}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/atti/${a.id}`); load(); } },
     ]);
