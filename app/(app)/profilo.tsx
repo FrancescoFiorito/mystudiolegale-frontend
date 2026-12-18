@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Platform, TextInput, KeyboardAvoidingView, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, TextInput, KeyboardAvoidingView, ActivityIndicator } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useNavigation, useLocalSearchParams } from "expo-router";
@@ -80,10 +81,10 @@ export default function Profilo() {
       // Senza refresh() il nome nell'intestazione (preso da AuthContext)
       // restava quello vecchio fino al riavvio dell'app.
       await refresh();
-      Alert.alert("Fatto", "Profilo aggiornato.");
+      avviso("Fatto", "Profilo aggiornato.");
       setShowEditProfile(false);
     } catch (e: any) {
-      Alert.alert("Errore", e.message);
+      avviso("Errore", e.message);
     } finally {
       setSavingProfile(false);
     }
@@ -100,7 +101,7 @@ export default function Profilo() {
       await refresh();
       setShowPiano(false);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile cambiare piano. Riprova.");
+      avviso("Errore", e.message || "Impossibile cambiare piano. Riprova.");
     } finally {
       setCambiandoPiano(null);
     }
@@ -108,16 +109,16 @@ export default function Profilo() {
 
   const salvaNuovaPassword = async () => {
     const pwErr = validatePassword(pwForm.new_password);
-    if (pwErr) return Alert.alert("Errore", pwErr);
-    if (pwForm.new_password !== pwForm.new_password2) return Alert.alert("Errore", "Le due password non coincidono");
+    if (pwErr) return avviso("Errore", pwErr);
+    if (pwForm.new_password !== pwForm.new_password2) return avviso("Errore", "Le due password non coincidono");
     setSavingPw(true);
     try {
       await api.post("/auth/change-password", { current_password: pwForm.current_password, new_password: pwForm.new_password });
-      Alert.alert("Fatto", "Password cambiata.");
+      avviso("Fatto", "Password cambiata.");
       setPwForm({ current_password: "", new_password: "", new_password2: "" });
       setShowChangePw(false);
     } catch (e: any) {
-      Alert.alert("Errore", e.message);
+      avviso("Errore", e.message);
     } finally {
       setSavingPw(false);
     }

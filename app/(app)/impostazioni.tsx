@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Platform, ActivityIndicator, TextInput, KeyboardAvoidingView } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, ActivityIndicator, TextInput, KeyboardAvoidingView } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -63,7 +64,7 @@ export default function Impostazioni() {
         const stato = await attivaPush();
         setPushAbilitato(true);
         setStatoPush(stato);
-        if (!stato.ok) Alert.alert("Notifiche push", stato.messaggio || "Registrazione non riuscita.");
+        if (!stato.ok) avviso("Notifiche push", stato.messaggio || "Registrazione non riuscita.");
       }
     } finally {
       setCambiandoPush(false);
@@ -74,15 +75,20 @@ export default function Impostazioni() {
   // (navigazione, es. Team & Ruoli): va mostrata solo li', passando
   // esplicitamente navigates. Le voci che compiono direttamente un'azione
   // (export, collegamento calendario, ecc.) non ce l'hanno.
+  // Il contenuto di `right` puo' contenere altri Pressable: per non annidare
+  // un pulsante dentro un altro (non valido in HTML, avviso su web) e'
+  // fratello del Pressable principale, non figlio.
   const Item = ({ icon, label, onPress, testID, right, navigates, disabled }: any) => (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={onPress} disabled={disabled} style={[s.item, { backgroundColor: t.surface, opacity: disabled ? 0.6 : 1 }, SHADOW.card]}>
-      <View style={[s.itemIcon, { backgroundColor: t.brandSecondary }]}>
-        <Feather name={icon} size={16} color={t.brand} />
-      </View>
-      <Text style={{ flex: 1, color: t.onSurface, fontSize: 14, fontWeight: "600" }}>{label}</Text>
+    <View style={[s.item, { backgroundColor: t.surface, opacity: disabled ? 0.6 : 1 }, SHADOW.card]}>
+      <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={onPress} disabled={disabled} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+        <View style={[s.itemIcon, { backgroundColor: t.brandSecondary }]}>
+          <Feather name={icon} size={16} color={t.brand} />
+        </View>
+        <Text style={{ flex: 1, color: t.onSurface, fontSize: 14, fontWeight: "600" }}>{label}</Text>
+        {navigates ? <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} /> : null}
+      </Pressable>
       {right}
-      {navigates ? <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} /> : null}
-    </Pressable>
+    </View>
   );
 
   // Il calendario del dispositivo non richiede alcuna configurazione
@@ -99,14 +105,14 @@ export default function Impostazioni() {
         setDispositivoConnesso(true);
       }
       const r = await sincronizzaCalendarioDispositivo();
-      Alert.alert("Sincronizzazione completata", `${r.sincronizzate} scadenze sincronizzate${r.errori ? `, ${r.errori} errori` : ""}.`);
+      avviso("Sincronizzazione completata", `${r.sincronizzate} scadenze sincronizzate${r.errori ? `, ${r.errori} errori` : ""}.`);
     } catch (e: any) {
-      Alert.alert("Calendario del dispositivo", e.message || "Operazione non riuscita. Riprova.");
+      avviso("Calendario del dispositivo", e.message || "Operazione non riuscita. Riprova.");
     }
   };
 
   const infoCalendarioDispositivo = () => {
-    Alert.alert(
+    avviso(
       "Calendario del dispositivo",
       "Solo le scadenze entro il prossimo anno vengono scritte nel calendario del tuo dispositivo, mentre saranno tutte visibili dal calendario in-app. Quelle più lontane nel tempo appariranno automaticamente man mano che si avvicinano, alla prossima sincronizzazione."
     );
@@ -141,7 +147,7 @@ export default function Impostazioni() {
         await apriDocumentoRemoto(percorso, nomeFile);
       }
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile esportare i dati. Riprova.");
+      avviso("Errore", e.message || "Impossibile esportare i dati. Riprova.");
     }
   };
   const esportaDatiGdpr = () => scaricaExport("/gdpr/export", "export-gdpr");
@@ -152,7 +158,7 @@ export default function Impostazioni() {
     try {
       anteprima = await api.get("/gdpr/delete-account/anteprima");
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile verificare lo stato dell'account. Riprova.");
+      avviso("Errore", e.message || "Impossibile verificare lo stato dell'account. Riprova.");
       return;
     }
     if (anteprima?.cancella_studio) {
@@ -160,7 +166,7 @@ export default function Impostazioni() {
       setCancellaStudio({ parola: anteprima.parola_conferma || "CANCELLA" });
       return;
     }
-    Alert.alert(
+    avviso(
       "Cancella account (GDPR)",
       "Il tuo account personale verrà anonimizzato in modo irreversibile. I dati dello studio (pratiche, clienti) restano disponibili al team, perché ci sono altri amministratori. Continuare?",
       [
@@ -169,10 +175,10 @@ export default function Impostazioni() {
           text: "Conferma cancellazione", style: "destructive", onPress: async () => {
             try {
               await api.post("/gdpr/delete-account");
-              Alert.alert("Fatto", "Il tuo account è stato anonimizzato.");
+              avviso("Fatto", "Il tuo account è stato anonimizzato.");
               logout();
             } catch (e: any) {
-              Alert.alert("Errore", e.message || "Cancellazione non riuscita. Riprova.");
+              avviso("Errore", e.message || "Cancellazione non riuscita. Riprova.");
             }
           },
         },
@@ -186,10 +192,10 @@ export default function Impostazioni() {
     try {
       await api.post("/gdpr/delete-account", { conferma: parolaDigitata.trim() });
       setCancellaStudio(null);
-      Alert.alert("Fatto", "Account e dati dello studio cancellati definitivamente.");
+      avviso("Fatto", "Account e dati dello studio cancellati definitivamente.");
       logout();
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Cancellazione non riuscita. Riprova.");
+      avviso("Errore", e.message || "Cancellazione non riuscita. Riprova.");
     } finally {
       setCancellando(false);
     }

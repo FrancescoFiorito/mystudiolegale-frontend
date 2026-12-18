@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
+import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
@@ -32,7 +33,7 @@ export default function VerifyEmail() {
       await api.post("/auth/resend-verification");
       setCooldown(RESEND_COOLDOWN_SECONDS);
       setToken("");
-      Alert.alert("Codice reinviato", "Controlla la tua email per il nuovo codice.");
+      avviso("Codice reinviato", "Controlla la tua email per il nuovo codice.");
     } catch (e: any) {
       setErr(e.message || "Impossibile reinviare il codice, riprova");
     } finally {

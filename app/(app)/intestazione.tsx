@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert, TextInput, ActivityIndicator, Platform, KeyboardAvoidingView } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, ActivityIndicator, Platform, KeyboardAvoidingView } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -104,9 +105,9 @@ export default function Intestazione() {
     try {
       const r = await api.put("/studio/intestazione", valori);
       applica(r);
-      Alert.alert("Intestazione salvata", "Comparirà sui PDF e sui file Word esportati.");
+      avviso("Intestazione salvata", "Comparirà sui PDF e sui file Word esportati.");
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare l'intestazione. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare l'intestazione. Riprova.");
     } finally {
       setSalvando(false);
     }
@@ -118,7 +119,7 @@ export default function Intestazione() {
     try {
       await anteprimaIntestazione();
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile creare l'anteprima. Riprova.");
+      avviso("Errore", e.message || "Impossibile creare l'anteprima. Riprova.");
     } finally {
       setAnteprima(false);
     }
@@ -133,11 +134,11 @@ export default function Intestazione() {
       const nome = file.name || "logo";
       const mime = file.mimeType || (/\.png$/i.test(nome) ? "image/png" : /\.jpe?g$/i.test(nome) ? "image/jpeg" : "");
       if (mime !== "image/png" && mime !== "image/jpeg") {
-        Alert.alert("Formato non supportato", "Il logo deve essere un'immagine PNG o JPEG.");
+        avviso("Formato non supportato", "Il logo deve essere un'immagine PNG o JPEG.");
         return;
       }
       if (typeof file.size === "number" && file.size > MAX_LOGO_BYTES) {
-        Alert.alert("Logo troppo grande", "Il logo supera 1 MB. Scegli un'immagine più leggera (PNG o JPEG, massimo 1 MB).");
+        avviso("Logo troppo grande", "Il logo supera 1 MB. Scegli un'immagine più leggera (PNG o JPEG, massimo 1 MB).");
         return;
       }
       setLogoOccupato(true);
@@ -153,7 +154,7 @@ export default function Intestazione() {
       setStato((s) => (s ? { ...s, ha_logo: true } : s));
       setLogoVer((n) => n + 1);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile caricare il logo. Riprova.");
+      avviso("Errore", e.message || "Impossibile caricare il logo. Riprova.");
     } finally {
       setLogoOccupato(false);
     }
@@ -161,7 +162,7 @@ export default function Intestazione() {
 
   const rimuoviLogo = () => {
     if (logoOccupato || sololettura) return;
-    Alert.alert("Rimuovi logo", "Il logo non comparirà più sui documenti esportati. Continuare?", [
+    avviso("Rimuovi logo", "Il logo non comparirà più sui documenti esportati. Continuare?", [
       { text: "Annulla", style: "cancel" },
       {
         text: "Rimuovi", style: "destructive", onPress: async () => {
@@ -171,7 +172,7 @@ export default function Intestazione() {
             setStato((s) => (s ? { ...s, ha_logo: false } : s));
             setLogoVer((n) => n + 1);
           } catch (e: any) {
-            Alert.alert("Errore", e.message || "Impossibile rimuovere il logo. Riprova.");
+            avviso("Errore", e.message || "Impossibile rimuovere il logo. Riprova.");
           } finally {
             setLogoOccupato(false);
           }

@@ -1,5 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
+import { ruoloContenitore } from "@/src/utils/ruolo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
@@ -110,11 +112,11 @@ export default function Calendario() {
       sincronizzaSeConnesso();
       setMoveTarget(null);
       load();
-    } catch (e: any) { Alert.alert("Errore", e.message); }
+    } catch (e: any) { avviso("Errore", e.message); }
   };
 
   const eliminaEvento = (e: any) => {
-    Alert.alert("Elimina scadenza", `Eliminare "${e.titolo}"?`, [
+    avviso("Elimina scadenza", `Eliminare "${e.titolo}"?`, [
       { text: "Annulla", style: "cancel" },
       { text: "Elimina", style: "destructive", onPress: async () => { await api.del(`/scadenze/${e.id}`); sincronizzaSeConnesso(); load(); } },
     ]);
@@ -149,14 +151,14 @@ export default function Calendario() {
       setShowNuovo(false);
       load();
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile creare l'evento. Riprova.");
+      avviso("Errore", e.message || "Impossibile creare l'evento. Riprova.");
     } finally {
       setSavingNuovo(false);
     }
   };
 
   const EventCard = ({ e }: { e: any }) => (
-    <Pressable onLongPress={() => apriSposta(e)} accessibilityRole="button" accessibilityLabel={e.titolo} accessibilityHint="Tieni premuto per spostare l'evento" style={[{ flexDirection: "row", borderRadius: RADIUS.lg, marginBottom: SPACING.sm, overflow: "hidden", backgroundColor: t.surface }, SHADOW.card]}>
+    <Pressable onLongPress={() => apriSposta(e)} accessibilityRole={ruoloContenitore} accessibilityLabel={e.titolo} accessibilityHint="Tieni premuto per spostare l'evento" style={[{ flexDirection: "row", borderRadius: RADIUS.lg, marginBottom: SPACING.sm, overflow: "hidden", backgroundColor: t.surface }, SHADOW.card]}>
       <View style={{ width: 4, backgroundColor: priColor(e.priorita) }} />
       <View style={{ flex: 1, padding: SPACING.md }}>
         <Text style={{ color: t.onSurface, fontWeight: "700" }}>{e.titolo}</Text>

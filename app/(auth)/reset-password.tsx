@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
+import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -30,7 +31,7 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       await api.post("/auth/reset-password", { email, token, new_password: pw });
-      Alert.alert("Fatto", "Password reimpostata correttamente. Ora puoi accedere.", [
+      avviso("Fatto", "Password reimpostata correttamente. Ora puoi accedere.", [
         { text: "Vai al login", onPress: () => router.replace("/(auth)/login") },
       ]);
     } catch (e: any) {

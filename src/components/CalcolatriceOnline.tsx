@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable, TextInput, Alert } from "react-native";
+import { View, Text, Pressable, TextInput } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useTheme } from "@/src/ThemeContext";
@@ -108,9 +109,9 @@ export default function CalcolatriceOnline() {
       setStato(nuovo);
       if (salva) {
         const ok = await storage.setItem(CHIAVE_IMPOSTAZIONI, JSON.stringify(nuovo.impostazioni));
-        if (!ok) { Alert.alert("Calcolatrice", "Impossibile salvare le impostazioni."); return; }
+        if (!ok) { avviso("Calcolatrice", "Impossibile salvare le impostazioni."); return; }
       }
-      if (messaggio) Alert.alert("Calcolatrice", `${messaggio} Il valore precedente è stato mantenuto.`);
+      if (messaggio) avviso("Calcolatrice", `${messaggio} Il valore precedente è stato mantenuto.`);
     }
     setImpostazioniAperte(false);
   };
@@ -126,7 +127,7 @@ export default function CalcolatriceOnline() {
     try { await Clipboard.setStringAsync(stato.display.replace(/[.]/g, "")); } catch {}
   };
 
-  const info = () => Alert.alert("Calcolatrice Online", `Calcolatrice Online\n--------------------\nVersione: 1.02\n(c) 2010-${new Date().getFullYear()}`);
+  const info = () => avviso("Calcolatrice Online", `Calcolatrice Online\n--------------------\nVersione: 1.02\n(c) 2010-${new Date().getFullYear()}`);
 
   const colori = (tipo: Tasto["tipo"]) => {
     if (tipo === "op") return { bg: t.brand, fg: t.onBrand };

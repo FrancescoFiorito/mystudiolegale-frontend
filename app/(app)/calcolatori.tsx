@@ -1,6 +1,7 @@
 
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, KeyboardAvoidingView, Platform, Alert, Keyboard, Share } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, KeyboardAvoidingView, Platform, Keyboard, Share } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
@@ -5084,12 +5085,12 @@ export default function Calcolatori() {
   const suggerisciDaParametriForensi = async () => {
     const valoreCausa = parseNumeroIt(parDati.valore_causa);
     if (!parDati.scaglione_sel && !valoreCausa) {
-      Alert.alert("Valore causa mancante", "Scegli il valore della controversia (sopra, in \"Dati del procedimento\"), oppure inserisci gli importi di fase manualmente.");
+      avviso("Valore causa mancante", "Scegli il valore della controversia (sopra, in \"Dati del procedimento\"), oppure inserisci gli importi di fase manualmente.");
       return;
     }
     const competenza = CODICE_COMPETENZA_PREVENTIVO[parDati.competenza];
     if (!competenza) {
-      Alert.alert("Competenza mancante", "Scegli la competenza per giurisdizione o materia (sopra, in \"Dati del procedimento\").");
+      avviso("Competenza mancante", "Scegli la competenza per giurisdizione o materia (sopra, in \"Dati del procedimento\").");
       return;
     }
     setSuggerendoPar(true);
@@ -5097,7 +5098,7 @@ export default function Calcolatori() {
       const r = await api.post("/calc/parametri-forensi", { anno: "2022", competenza, ...(parDati.scaglione_sel ? { scaglione: parDati.scaglione_sel } : { valore_causa: valoreCausa }) });
       setFasiPrev(fasiDaParametri(r));
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare i parametri forensi per questo valore causa/competenza.");
+      avviso("Errore", e.message || "Impossibile calcolare i parametri forensi per questo valore causa/competenza.");
     } finally {
       setSuggerendoPar(false);
     }
@@ -5112,7 +5113,7 @@ export default function Calcolatori() {
   const calcPar = async () => {
     try {
       const errFasi = validaFasiPreventivo(fasiPrev);
-      if (errFasi) { Alert.alert("Non disponibile", errFasi); return; }
+      if (errFasi) { avviso("Non disponibile", errFasi); return; }
       const body: any = { tipo: "preventivo", ...parDati, valore_causa: parseNumeroIt(parDati.valore_causa), ...corpoScaglioneEFasi() };
       delete body.scaglione_sel;
       Object.entries(par).forEach(([k, v]) => body[k] = parseNumeroIt(v as string));
@@ -5126,14 +5127,14 @@ export default function Calcolatori() {
       // ritoccata una cifra.
       if (!params.editId) setTitoloPar("");
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     }
   };
 
   const saveScad = async () => {
     if (!risScad?.data_calcolata) return;
     if (!titoloScad.trim()) {
-      Alert.alert("Nome mancante", "Inserisci un nome per la scadenza.");
+      avviso("Nome mancante", "Inserisci un nome per la scadenza.");
       return;
     }
     setSaving(true);
@@ -5142,7 +5143,7 @@ export default function Calcolatori() {
       sincronizzaSeConnesso();
       setRisScad({ ...risScad, salvata: true });
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSaving(false);
     }
@@ -5151,7 +5152,7 @@ export default function Calcolatori() {
     setSaving(true);
     try {
       const errFasi = validaFasiPreventivo(fasiPrev);
-      if (errFasi) { Alert.alert("Non disponibile", errFasi); setSaving(false); return; }
+      if (errFasi) { avviso("Non disponibile", errFasi); setSaving(false); return; }
       const body: any = { tipo: "preventivo", pratica_id: praticaId, titolo: titoloPar.trim(), ...parDati, valore_causa: parseNumeroIt(parDati.valore_causa), ...corpoScaglioneEFasi() };
       delete body.scaglione_sel;
       Object.entries(par).forEach(([k, v]) => body[k] = parseNumeroIt(v as string));
@@ -5165,7 +5166,7 @@ export default function Calcolatori() {
       }
       setRisPar((prev: any) => ({ ...prev, salvata: true }));
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSaving(false);
     }
@@ -5182,7 +5183,7 @@ export default function Calcolatori() {
       const r = await api.post(`/calc/${tipo}`, body);
       setRisTassi(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoTassi(false);
     }
@@ -5207,7 +5208,7 @@ export default function Calcolatori() {
       const r = await api.post("/calc/contributo-unificato", body);
       setRisCu(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoCu(false);
     }
@@ -5227,7 +5228,7 @@ export default function Calcolatori() {
       });
       setRisIstat(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoIstat(false);
     }
@@ -5251,7 +5252,7 @@ export default function Calcolatori() {
       const r = await api.post("/calc/rivalutazione-mensile", body);
       setRisRivMens(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoRivMens(false);
     }
@@ -5270,7 +5271,7 @@ export default function Calcolatori() {
       });
       setRisCanone(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoCanone(false);
     }
@@ -5299,7 +5300,7 @@ export default function Calcolatori() {
       const r = await api.post("/calc/interessi-vari-capitale-rivalutato", body);
       setRisVari(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoVari(false);
     }
@@ -5313,7 +5314,7 @@ export default function Calcolatori() {
       const r = await api.post("/calc/termini-memorie", { data_udienza: memUdienza, escludi_feriale: memEscludiFer, tipo: tipoMem });
       setRisMem(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoMem(false);
     }
@@ -5340,7 +5341,7 @@ export default function Calcolatori() {
       sincronizzaSeConnesso();
       setRisMem({ ...risMem, salvata: true });
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSavingMem(false);
     }
@@ -5360,7 +5361,7 @@ export default function Calcolatori() {
       });
       setRisSucc(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoSucc(false);
     }
@@ -5369,7 +5370,7 @@ export default function Calcolatori() {
   const calcolaCtu = async () => {
     const periti = parseNumeroIt(ctuNumeroPeriti);
     if (!Number.isInteger(periti) || periti < 1 || periti > 9) {
-      Alert.alert("Non disponibile", "Il numero dei periti deve essere un intero da 1 a 9.");
+      avviso("Non disponibile", "Il numero dei periti deve essere un intero da 1 a 9.");
       return;
     }
     Keyboard.dismiss();
@@ -5395,7 +5396,7 @@ export default function Calcolatori() {
       });
       setRisCtu(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setCalcolandoCtu(false);
     }
@@ -5407,7 +5408,7 @@ export default function Calcolatori() {
       await api.post("/parcelle", { tipo: "parcella", pratica_id: praticaId, titolo: titoloCtu.trim() || "Compenso CTU", voci_custom: [{ descrizione: "Compenso CTU (vacazioni)", importo: risCtu.totale }] });
       setRisCtu({ ...risCtu, salvata: true });
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setSavingCtu(false);
     }
@@ -5470,7 +5471,7 @@ export default function Calcolatori() {
     if (!cfg) return;
     const errore = cfg.validate?.(genFormEsteso);
     if (errore) {
-      Alert.alert("Non disponibile", errore);
+      avviso("Non disponibile", errore);
       return;
     }
     Keyboard.dismiss();
@@ -5485,7 +5486,7 @@ export default function Calcolatori() {
       setGenFormCalcolato(genForm);
       setGenSalvata(false);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile calcolare. Riprova.");
+      avviso("Errore", e.message || "Impossibile calcolare. Riprova.");
     } finally {
       setGenCalcolando(false);
     }
@@ -5503,7 +5504,7 @@ export default function Calcolatori() {
       sincronizzaSeConnesso();
       setGenSalvata(true);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare. Riprova.");
     } finally {
       setGenSaving(false);
     }
@@ -5526,16 +5527,16 @@ export default function Calcolatori() {
     if (!attoAperto) return;
     const mancanti = CAMPI_ATTI[attoAperto].filter((c) => c.obbligatorio && (!c.mostraSe || c.mostraSe(attoForm)) && !attoForm[c.key]?.trim());
     if (mancanti.length) {
-      Alert.alert("Campi mancanti", `Compila: ${mancanti.map((c) => c.label).join(", ")}`);
+      avviso("Campi mancanti", `Compila: ${mancanti.map((c) => c.label).join(", ")}`);
       return;
     }
     if (attoAperto === "procura_alle_liti") {
       if (!procuraParti.some((p) => p.nome.trim())) {
-        Alert.alert("Campi mancanti", "Compila: almeno una parte assistita con nome");
+        avviso("Campi mancanti", "Compila: almeno una parte assistita con nome");
         return;
       }
       if (!procuraAvvocati.some((a) => a.nome.trim())) {
-        Alert.alert("Campi mancanti", "Compila: almeno un avvocato con nome");
+        avviso("Campi mancanti", "Compila: almeno un avvocato con nome");
         return;
       }
     }
@@ -5552,7 +5553,7 @@ export default function Calcolatori() {
       const r = await api.post("/atti", { tipo: attoAperto, pratica_id: praticaId, campi });
       setAttoGenerato(r);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile generare il documento. Riprova.");
+      avviso("Errore", e.message || "Impossibile generare il documento. Riprova.");
     } finally {
       setAttoGenerando(false);
     }

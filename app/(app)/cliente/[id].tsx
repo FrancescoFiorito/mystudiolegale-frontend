@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
@@ -66,11 +67,11 @@ export default function ClienteDettaglio() {
   const salvaModifiche = async () => {
     if (editForm.tipo === "azienda") {
       if (!editForm.ragione_sociale.trim()) {
-        Alert.alert("Ragione sociale mancante", "Inserisci la ragione sociale del cliente.");
+        avviso("Ragione sociale mancante", "Inserisci la ragione sociale del cliente.");
         return;
       }
     } else if (!editForm.nome.trim() || !editForm.cognome.trim()) {
-      Alert.alert("Dati mancanti", "Inserisci nome e cognome del cliente.");
+      avviso("Dati mancanti", "Inserisci nome e cognome del cliente.");
       return;
     }
     setSaving(true);
@@ -79,14 +80,14 @@ export default function ClienteDettaglio() {
       setCliente({ ...cliente, ...editForm });
       setShowEdit(false);
     } catch (e: any) {
-      Alert.alert("Errore", e.message || "Impossibile salvare le modifiche. Riprova.");
+      avviso("Errore", e.message || "Impossibile salvare le modifiche. Riprova.");
     } finally {
       setSaving(false);
     }
   };
 
   const eliminaCliente = () => {
-    Alert.alert("Elimina cliente", "Sei sicuro di voler eliminare questo cliente? L'operazione non è reversibile.", [
+    avviso("Elimina cliente", "Sei sicuro di voler eliminare questo cliente? L'operazione non è reversibile.", [
       { text: "Annulla", style: "cancel" },
       {
         text: "Elimina",
@@ -96,7 +97,7 @@ export default function ClienteDettaglio() {
             await api.del(`/clienti/${id}`);
             router.back();
           } catch (e: any) {
-            Alert.alert("Errore", e.message || "Impossibile eliminare il cliente. Riprova.");
+            avviso("Errore", e.message || "Impossibile eliminare il cliente. Riprova.");
           }
         },
       },

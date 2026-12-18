@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Pressable, ActivityIndicator } from "react-native";
+import { avviso } from "@/src/utils/avviso";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
@@ -25,7 +26,7 @@ export default function EsportaDocumento({ testIDPrefix, ...dati }: Props) {
 
   const vaiAiPiani = () => router.push({ pathname: "/(app)/profilo", params: { piano: "1" } });
   const invitoPiani = (messaggio: string) =>
-    Alert.alert("Formato Word", messaggio, [
+    avviso("Formato Word", messaggio, [
       { text: "Chiudi", style: "cancel" },
       { text: "Vedi i piani", onPress: vaiAiPiani },
     ]);
@@ -42,7 +43,7 @@ export default function EsportaDocumento({ testIDPrefix, ...dati }: Props) {
     } catch (e: any) {
       const msg = e?.message || "Impossibile esportare il documento. Riprova.";
       if (formato === "docx" && /piani Pro e Studio/.test(msg)) invitoPiani(msg);
-      else Alert.alert("Errore", msg);
+      else avviso("Errore", msg);
     } finally {
       setInCorso(null);
     }

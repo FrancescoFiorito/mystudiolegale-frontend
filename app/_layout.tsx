@@ -1,7 +1,7 @@
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
-import { LogBox } from "react-native";
+import React, { useEffect } from "react";
+import { LogBox, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -38,6 +38,21 @@ function RootNav() {
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.surface } }} />;
 }
 
+// Solo web: su schermi larghi il contenuto resta centrato con una larghezza
+// massima (le schermate sono pensate per il telefono). Sul nativo non fa nulla.
+const LARGHEZZA_MAX_WEB = 1000;
+function CornicePerWeb({ children }: { children: React.ReactNode }) {
+  const { t } = useTheme();
+  if (Platform.OS !== "web") return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
+      <View style={{ flex: 1, width: "100%", maxWidth: LARGHEZZA_MAX_WEB, alignSelf: "center", backgroundColor: t.surface, overflow: "hidden" }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
 function ThemedStatusBar() {
   const { t } = useTheme();
   return <StatusBar style={t.mode === "dark" ? "light" : "dark"} />;
@@ -58,7 +73,9 @@ export default function RootLayout() {
         <ThemeProvider>
           <AuthProvider>
             <ThemedStatusBar />
-            <RootNav />
+            <CornicePerWeb>
+              <RootNav />
+            </CornicePerWeb>
           </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
