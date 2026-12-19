@@ -3,7 +3,6 @@ import { Platform, View } from "react-native";
 import { useRouter, usePathname, useGlobalSearchParams } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { useAuth } from "@/src/AuthContext";
-import { api } from "@/src/api";
 import { useIsWide, useMenuCompatto } from "./useIsWide";
 import { VOCI_MENU, voceAttiva, titoloPagina } from "./voci";
 import SidebarNav from "./SidebarNav";
@@ -26,17 +25,6 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ tab?: string; view?: string }>();
-  const [badge, setBadge] = React.useState<{ pratiche?: number; scadenze?: number }>({});
-
-  React.useEffect(() => {
-    if (!wide) return;
-    let annullato = false;
-    api.get<any>("/dashboard").then((d) => {
-      if (!annullato) setBadge({ pratiche: d?.pratiche_aperte || undefined, scadenze: d?.scadenze_settimana || undefined });
-    }).catch(() => {});
-    return () => { annullato = true; };
-  }, [wide, pathname]);
-
   const vai = React.useCallback((chiave: string) => {
     if (chiave === "profilo") { router.push("/(app)/profilo"); return; }
     const v = VOCI_MENU.find((x) => x.chiave === chiave);
@@ -58,7 +46,7 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
 
   return (
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: t.surfaceSecondary }}>
-      <SidebarNav attiva={attiva} compatto={compatto} badge={badge} onVai={vai} />
+      <SidebarNav attiva={attiva} compatto={compatto} onVai={vai} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale />} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
         <View style={{ flex: 1, minHeight: 0 }}>{children}</View>
