@@ -1,6 +1,6 @@
 import React from "react";
 import { Text } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { nomeCliente, inizialiCliente } from "@/src/utils/cliente";
@@ -10,6 +10,7 @@ import ListaDettaglio, { RigaElenco } from "./ListaDettaglio";
 // Vista Clienti per web >= 1024 px: elenco a sinistra, scheda a destra.
 // `versione` si incrementa quando chi la ospita ha creato un cliente.
 export default function ClientiWeb({ idIniziale, versione = 0 }: { idIniziale?: string; versione?: number }) {
+  const router = useRouter();
   const { t } = useTheme();
   const [items, setItems] = React.useState<any[] | null>(null);
   const [q, setQ] = React.useState("");
@@ -34,6 +35,7 @@ export default function ClientiWeb({ idIniziale, versione = 0 }: { idIniziale?: 
 
   return (
     <ListaDettaglio
+      azione={{ etichetta: "Nuovo cliente", testID: "azione-nuovo-cliente", onPress: () => router.push({ pathname: "/(app)/clienti", params: { autoNew: "1", _t: String(Date.now()) } }) }}
       q={q} onQ={setQ} placeholder="Cerca cliente…" searchTestID="clienti-search"
       caricamento={!items} vuoto="Nessun cliente"
       righe={filtrati.map((c) => (

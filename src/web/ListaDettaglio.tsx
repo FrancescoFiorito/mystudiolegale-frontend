@@ -8,11 +8,13 @@ export type FiltroChip = { chiave: string; etichetta: string; conteggio?: number
 
 // Struttura "come Mail": elenco a sinistra (420 px, 360 sotto 1280 px) con
 // ricerca e filtri, dettaglio a destra. Il contenuto delle righe lo decide chi lo usa.
-export default function ListaDettaglio({ q, onQ, placeholder, searchTestID, filtri, filtro, onFiltro, caricamento, vuoto, righe, dettaglio, vuotoDettaglio }: {
+export default function ListaDettaglio({ q, onQ, placeholder, searchTestID, filtri, filtro, onFiltro, caricamento, vuoto, righe, dettaglio, vuotoDettaglio, azione }: {
   q: string; onQ: (v: string) => void; placeholder: string; searchTestID: string;
   filtri?: FiltroChip[]; filtro?: string; onFiltro?: (k: string) => void;
   caricamento: boolean; vuoto: string; righe: React.ReactNode[];
   dettaglio: React.ReactNode | null; vuotoDettaglio: string;
+  /** Pulsante "Nuovo…" accanto alla ricerca, come "Nuovo evento" nel calendario. */
+  azione?: { etichetta: string; testID: string; onPress: () => void };
 }) {
   const { t } = useTheme();
   const compatto = useMenuCompatto();
@@ -20,9 +22,17 @@ export default function ListaDettaglio({ q, onQ, placeholder, searchTestID, filt
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: t.surfaceSecondary }}>
       <View style={{ width: compatto ? 360 : 420, backgroundColor: t.surface, borderRightWidth: 1, borderRightColor: t.border }}>
         <View style={{ padding: 12, paddingHorizontal: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: t.border }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 34, paddingHorizontal: 11, borderRadius: 8, borderWidth: 1, borderColor: t.border, backgroundColor: t.surfaceSecondary }}>
-            <Feather name="search" size={14} color={t.onSurfaceTertiary} />
-            <TextInput testID={searchTestID} accessibilityLabel={placeholder} value={q} onChangeText={onQ} placeholder={placeholder} placeholderTextColor={t.onSurfaceTertiary} style={[{ flex: 1, color: t.onSurface, fontSize: 13 }, { outlineStyle: "none" } as any]} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8, height: 34, paddingHorizontal: 11, borderRadius: 8, borderWidth: 1, borderColor: t.border, backgroundColor: t.surfaceSecondary }}>
+              <Feather name="search" size={14} color={t.onSurfaceTertiary} />
+              <TextInput testID={searchTestID} accessibilityLabel={placeholder} value={q} onChangeText={onQ} placeholder={placeholder} placeholderTextColor={t.onSurfaceTertiary} style={[{ flex: 1, color: t.onSurface, fontSize: 13 }, { outlineStyle: "none" } as any]} />
+            </View>
+            {azione ? (
+              <Pressable testID={azione.testID} accessibilityRole="button" accessibilityLabel={azione.etichetta} onPress={azione.onPress} style={{ height: 34, paddingHorizontal: 12, borderRadius: 9, backgroundColor: t.brand, flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Feather name="plus" size={15} color={t.onBrand} />
+                <Text style={{ color: t.onBrand, fontWeight: "600", fontSize: 13 }}>{azione.etichetta}</Text>
+              </Pressable>
+            ) : null}
           </View>
           {filtri && filtri.length ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>

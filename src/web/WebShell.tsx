@@ -6,7 +6,7 @@ import { useAuth } from "@/src/AuthContext";
 import { useIsWide, useMenuCompatto } from "./useIsWide";
 import { VOCI_MENU, voceAttiva, titoloPagina } from "./voci";
 import SidebarNav from "./SidebarNav";
-import TopBar, { AzionePrimaria } from "./TopBar";
+import TopBar from "./TopBar";
 import RicercaGlobale from "./RicercaGlobale";
 
 // Guscio del layout desktop (solo web, larghezza >= 1024 px): menù laterale
@@ -34,21 +34,14 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
     router.push(href);
   }, [router]);
 
-  const nuovaPratica = React.useCallback(() => router.push({ pathname: "/(app)/dashboard", params: { nuova: "1", _t: String(Date.now()) } }), [router]);
-  const nuovoCliente = React.useCallback(() => router.push({ pathname: "/(app)/clienti", params: { autoNew: "1", _t: String(Date.now()) } }), [router]);
-
   if (!wide) return <>{children}</>;
 
   const attiva = voceAttiva(pathname, params);
-  let azione: AzionePrimaria | null = null;
-  if (attiva === "dashboard" || attiva === "pratiche") azione = { etichetta: "Nuova pratica", testID: "azione-nuova-pratica", onPress: nuovaPratica };
-  else if (attiva === "clienti") azione = { etichetta: "Nuovo cliente", testID: "azione-nuovo-cliente", onPress: nuovoCliente };
-
   return (
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: t.surfaceSecondary }}>
       <SidebarNav attiva={attiva} compatto={compatto} onVai={vai} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale />} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
+        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale />} onNotifiche={() => router.push("/(app)/notifiche")} />
         <View style={{ flex: 1, minHeight: 0 }}>{children}</View>
       </View>
     </View>
