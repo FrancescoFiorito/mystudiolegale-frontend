@@ -20,10 +20,10 @@ Bozzetti (HTML/CSS statici, nessun codice dell'app toccato) della versione web p
 
 1. **Stessa identità dell'app.** Colori presi da `src/theme.ts` (`LIGHT`/`DARK`): navy `#16233E`, oro `#B08D3F`, superfici color crema/avorio (`#FFFEFB`, `#F6F2E9`), stati verde/ambra/rosso desaturati. Titoli in Playfair Display (`FONT.serif`), testo corrente in sans di sistema. Logo di `assets/images/icon.png` (`icon-dark.png` nel tema scuro). L'oro resta un accento (barra della voce attiva, badge, tab attivo, risultato dei calcolatori).
 2. **Densità da gestionale.** Su 1440 px si usano tabelle con intestazioni in maiuscoletto, righe da ~44 px, informazioni secondarie in grigio sotto il titolo, numeri tabulari. Niente card giganti a tutta larghezza come sul telefono.
-3. **Menù laterale fisso a sinistra** (232 px, navy) con Dashboard, Pratiche, Clienti, Scadenze, Calendario, Calcolatori, Archivio, Impostazioni; in basso profilo e studio. Scorciatoie `G` + lettera mostrate accanto alle voci.
+3. **Menù laterale fisso a sinistra** (232 px, navy) con Dashboard, Pratiche, Clienti, Calendario, Calcolatori, Archivio, Impostazioni; in basso profilo e studio.
 4. **Lista + dettaglio affiancati** (come Mail/Outlook) per Pratiche e Clienti: elenco a sinistra (420 px) con ricerca e filtri, scheda della voce scelta a destra. Il dettaglio mostra intestazione, riepilogo in 4 campi e tab (Note, Scadenze, Parcelle, Atti, Documenti).
-5. **Ricerca globale in alto** (`Ctrl K`) su pratiche, clienti, atti e scadenze; campanella notifiche e azione primaria della schermata a destra.
-6. **Tutto a portata di tastiera**: `Ctrl K` ricerca, `N`/`C`/`S` nuova pratica/cliente/scadenza, `G`+lettera per navigare, `Ctrl+Invio` per calcolare/generare, `/` per cercare nei calcolatori.
+5. **Ricerca globale in alto**, scritta direttamente nella barra, su pratiche, clienti, atti e scadenze; campanella notifiche e azione primaria della schermata a destra.
+6. **Nessuna scorciatoia da tastiera** (decisione dell'utente): si usa solo il mouse; restano Esc per chiudere le finestre e frecce/Invio nella tendina della ricerca.
 7. **Tema chiaro/scuro** con gli stessi token dell'app (`data-theme` in `style.css`).
 
 ## Componenti comuni
@@ -47,7 +47,7 @@ Approccio: un hook `useIsWide()` (`useWindowDimensions`, `Platform.OS === "web"`
 | Ordine | Lavoro | File / componenti | Stima |
 |---|---|---|---|
 | 1 | Hook, token e shell web: menù laterale + intestazione con ricerca | nuovi `src/web/useIsWide.ts`, `src/web/WebShell.tsx`, `SidebarNav.tsx`, `TopBar.tsx`; `app/(app)/_layout.tsx` sceglie shell web o tab attuali | 2–3 gg |
-| 2 | Ricerca globale `Ctrl K` e scorciatoie | `src/web/CommandPalette.tsx`, listener tastiera solo web | 1–2 gg |
+| 2 | Ricerca globale nella barra | `src/web/RicercaGlobale.tsx` | 1–2 gg |
 | 3 | Dashboard larga | `app/(app)/(tabs)/dashboard.tsx`: griglia a colonne quando `useIsWide()` | 1–2 gg |
 | 4 | Pratiche e Clienti lista+dettaglio | nuovo `src/web/MasterDetail.tsx`; estrarre il corpo di `pratica/[id].tsx` e `cliente/[id].tsx` in componenti riusabili | 4–6 gg |
 | 5 | Calendario mese a griglia grande + pannello giorno | `calendario.tsx` | 2 gg |

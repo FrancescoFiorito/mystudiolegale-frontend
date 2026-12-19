@@ -95,7 +95,7 @@ export default function Dashboard() {
   };
 
   // Solo web (layout desktop): il pulsante "Nuova pratica" della barra in alto
-  // e la scorciatoia N arrivano qui con ?nuova=1.
+  // e l'azione rapida arrivano qui con ?nuova=1.
   const handledNuovaRef = React.useRef<string | undefined>(undefined);
   React.useEffect(() => {
     if (params.nuova === "1" && params._t && handledNuovaRef.current !== params._t) {

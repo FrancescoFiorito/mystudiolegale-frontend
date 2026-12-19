@@ -6,24 +6,19 @@ import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { nomeCliente } from "@/src/utils/cliente";
 import { isoToDataIt } from "@/src/utils/formatoItaliano";
-import { useHoverRitardato } from "./useHoverRitardato";
 
 type Voce = { chiave: string; gruppo: string; icona: any; titolo: string; sotto?: string; vai: () => void };
 
-export type RicercaGlobaleRef = { focus: () => void };
-
 // Ricerca globale nella barra in alto, su pratiche, clienti e scadenze.
 // Si scrive direttamente nel campo; i risultati compaiono in un elenco sotto.
-// Ctrl K porta il cursore nel campo. Gli elenchi si caricano quando il campo
+// Gli elenchi si caricano quando il campo
 // riceve il cursore e si filtrano in locale mentre si digita.
-const RicercaGlobale = React.forwardRef<RicercaGlobaleRef>(function RicercaGlobale(_props, ref) {
+export default function RicercaGlobale() {
   const { t } = useTheme();
   const router = useRouter();
   const input = React.useRef<TextInput>(null);
   const [aperta, setAperta] = React.useState(false);
   const [q, setQ] = React.useState("");
-  const hover = useHoverRitardato();
-  React.useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
   const onChiudi = React.useCallback(() => { setAperta(false); setQ(""); input.current?.blur(); }, []);
   const [sel, setSel] = React.useState(0);
   const [dati, setDati] = React.useState<{ pratiche: any[]; clienti: any[]; scadenze: any[] }>({ pratiche: [], clienti: [], scadenze: [] });
@@ -80,7 +75,7 @@ const RicercaGlobale = React.forwardRef<RicercaGlobaleRef>(function RicercaGloba
 
   return (
     <View style={{ flex: 1, maxWidth: 520, marginHorizontal: "auto" as any, position: "relative", zIndex: 20 }}>
-      <Pressable testID="ricerca-globale" onPress={() => input.current?.focus()} onHoverIn={hover.onHoverIn} onHoverOut={hover.onHoverOut} style={{ height: 36, flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: aperta ? t.brand : t.border, backgroundColor: aperta ? t.surface : t.surfaceSecondary }}>
+      <Pressable testID="ricerca-globale" onPress={() => input.current?.focus()} style={{ height: 36, flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: aperta ? t.brand : t.border, backgroundColor: aperta ? t.surface : t.surfaceSecondary }}>
         <Feather name="search" size={15} color={t.onSurfaceTertiary} />
         <TextInput
           ref={input}
@@ -95,9 +90,6 @@ const RicercaGlobale = React.forwardRef<RicercaGlobaleRef>(function RicercaGloba
           placeholderTextColor={t.onSurfaceTertiary}
           style={[{ flex: 1, fontSize: 13, color: t.onSurface, height: 34 }, { outlineStyle: "none" } as any]}
         />
-        {hover.visibile && !aperta ? (
-          <Text style={{ color: t.onSurfaceSecondary, fontSize: 10.5, fontWeight: "600", borderWidth: 1, borderColor: t.borderStrong, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: t.surface }}>Ctrl K</Text>
-        ) : null}
       </Pressable>
       {mostraElenco ? (
         <View testID="ricerca-risultati" style={{ position: "absolute", top: 42, left: 0, right: 0, maxHeight: 440, backgroundColor: t.surface, borderRadius: 12, borderWidth: 1, borderColor: t.borderStrong, overflow: "hidden", shadowColor: "#0B1220", shadowOpacity: 0.18, shadowRadius: 28, shadowOffset: { width: 0, height: 12 } }}>
@@ -126,6 +118,4 @@ const RicercaGlobale = React.forwardRef<RicercaGlobaleRef>(function RicercaGloba
       ) : null}
     </View>
   );
-});
-
-export default RicercaGlobale;
+}
