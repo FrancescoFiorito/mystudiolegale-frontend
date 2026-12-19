@@ -42,7 +42,6 @@ export default function SwipeBackScreen({ onDismiss, disabled, finestra, ...prop
   const wide = useIsWide();
   const { width, height } = useWindowDimensions();
   const translateX = useSharedValue(width);
-  const dismiss = onDismiss ?? (() => router.back());
 
   // Entrata: scorre da destra verso sinistra all'apertura, come la
   // transizione nativa di push dello Stack. Senza questo, questi overlay
@@ -55,14 +54,14 @@ export default function SwipeBackScreen({ onDismiss, disabled, finestra, ...prop
   }, []);
 
   const finish = useCallback(() => {
-    dismiss();
+    if (onDismiss) onDismiss(); else router.back();
     // Gli overlay chiusi con onDismiss vengono smontati: riportare subito
     // translateX a 0 li rimostrava per qualche fotogramma, prima che React
     // completasse lo smontaggio (lampeggio a fine swipe). Va riportato a 0
     // solo per le schermate vere (router.back), che restano montate dietro
     // nei Tabs e devono essere al loro posto quando si torna su di esse.
     if (!onDismiss) translateX.value = 0;
-  }, [dismiss, onDismiss, translateX]);
+  }, [onDismiss, router, translateX]);
 
   const pan = Gesture.Pan()
     .enabled(!disabled)

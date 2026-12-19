@@ -178,12 +178,16 @@ function SezionePratiche({
   // Clienti (vedi il pulsante "Nuovo cliente" piu' sotto): riapre la modale
   // e seleziona il cliente appena creato. Ricarica anche l'elenco clienti
   // (creato altrove) cosi' compare subito se si deseleziona e si ricerca.
+  // Il callback del genitore cambia a ogni render: lo teniamo in un ref per
+  // non rieseguire l'effetto quando cambia solo lui.
+  const onPendingClienteHandledRef = React.useRef(onPendingClienteHandled);
+  onPendingClienteHandledRef.current = onPendingClienteHandled;
   React.useEffect(() => {
     if (pendingCliente) {
       loadClienti();
       if (pendingCliente.id) setForm((f: any) => ({ ...f, cliente_id: pendingCliente.id }));
       setShowNew(true);
-      onPendingClienteHandled?.();
+      onPendingClienteHandledRef.current?.();
     }
   }, [pendingCliente, loadClienti]);
 

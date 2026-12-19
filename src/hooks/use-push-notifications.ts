@@ -113,12 +113,13 @@ export function usePushNotifications() {
   const { user } = useAuth();
   const router = useRouter();
 
+  const userId = user?.id;
   React.useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     leggiPreferenzaPush().then((abilitato) => {
       if (abilitato) registraPushToken();
     });
-  }, [user?.id]);
+  }, [userId]);
 
   // Toccando un promemoria di scadenza si viene portati direttamente sul
   // giorno di quella scadenza nel calendario, invece di restare sulla

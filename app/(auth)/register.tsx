@@ -96,7 +96,7 @@ export default function Register() {
           {consenso ? <Feather name="check" size={14} color={t.onBrand} /> : null}
         </View>
         <Text style={{ flex: 1, color: t.onSurfaceSecondary, fontSize: 12, lineHeight: 18 }}>
-          Accetto l'
+          {"Accetto l'"}
           <Text style={{ color: t.brand, fontWeight: "700" }} onPress={() => WebBrowser.openBrowserAsync(`${api.base}/static/privacy.html`)}>
             informativa sul trattamento dei dati personali
           </Text>
