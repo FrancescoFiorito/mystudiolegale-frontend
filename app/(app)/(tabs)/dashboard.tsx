@@ -43,7 +43,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const router = useRouter();
   const navigation = useNavigation();
-  const params = useLocalSearchParams<{ selectCliente?: string; reopenNew?: string; _t?: string }>();
+  const params = useLocalSearchParams<{ selectCliente?: string; reopenNew?: string; nuova?: string; _t?: string }>();
   const [data, setData] = React.useState<Dash | null>(null);
   const [prossimi, setProssimi] = React.useState<any[]>([]);
   const [refreshing, setRefreshing] = React.useState(false);
@@ -90,6 +90,18 @@ export default function Dashboard() {
     loadClientiPerPratica();
     setShowNewPratica(true);
   };
+
+  // Solo web (layout desktop): il pulsante "Nuova pratica" della barra in alto
+  // e la scorciatoia N arrivano qui con ?nuova=1.
+  const handledNuovaRef = React.useRef<string | undefined>(undefined);
+  React.useEffect(() => {
+    if (params.nuova === "1" && params._t && handledNuovaRef.current !== params._t) {
+      handledNuovaRef.current = params._t;
+      apriNuovaPratica();
+      router.setParams({ nuova: "" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.nuova, params._t]);
 
   const chiudiNuovaPratica = () => {
     setShowNewPratica(false);

@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
 import { SPACING, RADIUS, SHADOW, FONT } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
 
 type HeaderProps = {
   title: string;
@@ -21,7 +22,12 @@ type HeaderProps = {
 // delle schermate) e "hero" (Dashboard e Profilo, pannello colorato brand).
 export default function Header({ title, subtitle, onBack, backTestID, avatarInitials, onAvatarPress, right, variant = "flat" }: HeaderProps) {
   const { t } = useTheme();
-  const hero = variant === "hero";
+  const wide = useIsWide();
+  // Layout desktop (solo web >= 1024 px): titolo, ricerca e azioni stanno nella
+  // barra in alto della shell, quindi le intestazioni "senza indietro" spariscono
+  // e quelle con il pulsante Indietro diventano una striscia piatta.
+  if (wide && !onBack) return null;
+  const hero = variant === "hero" && !wide;
   const leftAction = onBack ? (
     <Pressable testID={backTestID} onPress={onBack} accessibilityRole="button" accessibilityLabel="Indietro" style={[s.roundBtn, { backgroundColor: hero ? "rgba(255,255,255,0.18)" : t.surfaceSecondary }]}>
       <Feather name="arrow-left" size={20} color={hero ? t.onBrand : t.onSurface} />
@@ -41,8 +47,9 @@ export default function Header({ title, subtitle, onBack, backTestID, avatarInit
         s.wrap,
         hero
           ? { backgroundColor: t.brand, paddingTop: SPACING.md, paddingBottom: SPACING.md, borderBottomLeftRadius: RADIUS.lg * 1.4, borderBottomRightRadius: RADIUS.lg * 1.4 }
-          : { backgroundColor: t.surface, paddingTop: SPACING.sm, borderBottomLeftRadius: RADIUS.lg, borderBottomRightRadius: RADIUS.lg },
-        !hero && SHADOW.card,
+          : { backgroundColor: t.surface, paddingTop: SPACING.sm, borderBottomLeftRadius: wide ? 0 : RADIUS.lg, borderBottomRightRadius: wide ? 0 : RADIUS.lg },
+        !hero && !wide && SHADOW.card,
+        wide && { borderBottomWidth: 1, borderBottomColor: t.border },
       ]}
     >
       <View style={s.row}>

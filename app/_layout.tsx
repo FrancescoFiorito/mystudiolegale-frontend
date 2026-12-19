@@ -10,6 +10,7 @@ import { useIconFonts } from "@/src/hooks/use-icon-fonts";
 import { ThemeProvider, useTheme } from "@/src/ThemeContext";
 import { AuthProvider, useAuth } from "@/src/AuthContext";
 import LoadingScreen from "@/src/components/LoadingScreen";
+import { useIsWide } from "@/src/web/useIsWide";
 
 if (__DEV__) {
   LogBox.ignoreAllLogs(true);
@@ -43,7 +44,13 @@ function RootNav() {
 const LARGHEZZA_MAX_WEB = 1000;
 function CornicePerWeb({ children }: { children: React.ReactNode }) {
   const { t } = useTheme();
+  const wide = useIsWide();
+  const segments = useSegments();
   if (Platform.OS !== "web") return <>{children}</>;
+  // Layout desktop (>= 1024 px): dentro l'app (gruppo "(app)") nessuna cornice,
+  // la schermata occupa tutta la finestra. Accesso e verifica email restano
+  // nella cornice stretta, centrata.
+  if (wide && segments[0] === "(app)") return <View style={{ flex: 1, backgroundColor: t.surface }}>{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
       <View style={{ flex: 1, width: "100%", maxWidth: LARGHEZZA_MAX_WEB, alignSelf: "center", backgroundColor: t.surface, overflow: "hidden" }}>

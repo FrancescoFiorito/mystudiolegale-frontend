@@ -1,0 +1,64 @@
+// Prova nel browser dell'interfaccia web: serve `npx expo start --web --port 8081`
+// in un altro terminale. Le chiamate al backend sono intercettate e risposte con
+// dati di fantasia (nessuna richiesta parte verso la produzione).
+// Uso: node prova-browser.js <prefisso> [percorso ...]   (screenshot 1440x900 e 390x844)
+const { chromium } = require("playwright");
+const path = require("path");
+
+const oggi = new Date();
+const iso = (g) => { const d = new Date(oggi); d.setDate(d.getDate() + g); return d.toISOString().slice(0, 10); };
+
+const utente = { id: "u1", email: "marco.rinaldi@example.com", nome: "Marco", cognome: "Rinaldi", studio: "Studio Rinaldi & Associati", ruolo: "Avvocato", email_verified: true, piano: "studio" };
+const clienti = [
+  { id: "c1", nome: "Anna", cognome: "Esposito", email: "anna.esposito@example.com", telefono: "333 1234567", tipo: "Privato" },
+  { id: "c2", ragione_sociale: "Ferrari Costruzioni S.r.l.", nome: "", email: "amministrazione@ferraricostruzioni.example", telefono: "02 5550101", tipo: "Azienda", partita_iva: "01234567890" },
+  { id: "c3", nome: "Giulia", cognome: "Colombo", email: "giulia.colombo@example.com", telefono: "347 9876543", tipo: "Privato" },
+];
+const pratiche = [
+  { id: "p1", oggetto: "Ferrari c/ Edilnova S.r.l.", controparte: "Edilnova S.r.l.", tribunale: "Tribunale di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "alta", cliente_id: "c2", valore_causa: 84000, numero: "2026/052" },
+  { id: "p2", oggetto: "Esposito / Mariani", controparte: "Mariani", tribunale: "Tribunale di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "media", cliente_id: "c1", valore_causa: 0, numero: "2026/051" },
+  { id: "p3", oggetto: "Colombo c/ Assicurazioni Alfa", controparte: "Assicurazioni Alfa", tribunale: "Corte d'Appello di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "media", cliente_id: "c3", valore_causa: 126500, numero: "2026/047" },
+];
+const scadenze = [
+  { id: "s1", titolo: "Deposito memorie ex art. 171-ter n. 2", data: iso(0), ora: "09:30", categoria: "Udienza", pratica_id: "p1", completata: false },
+  { id: "s2", titolo: "Termine opposizione a decreto ingiuntivo", data: iso(2), ora: "11:00", categoria: "Scadenza", pratica_id: "p3", completata: false },
+  { id: "s3", titolo: "Udienza di comparizione", data: iso(3), ora: "14:30", categoria: "Udienza", pratica_id: "p2", completata: false },
+];
+
+function risposta(url) {
+  const u = new URL(url);
+  const p = u.pathname.replace(/^\/api/, "");
+  if (p === "/auth/me") return utente;
+  if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
+  if (p === "/scadenze") return scadenze;
+  if (p === "/pratiche") return pratiche;
+  if (/^\/pratiche\/\w+$/.test(p)) return pratiche.find((x) => x.id === p.split("/")[2]) || pratiche[0];
+  if (p === "/clienti") return clienti;
+  if (/^\/clienti\/\w+$/.test(p)) return clienti.find((x) => x.id === p.split("/")[2]) || clienti[0];
+  if (p === "/calendario") return scadenze;
+  return [];
+}
+
+async function main() {
+  const [prefisso = "prova", ...percorsi] = process.argv.slice(2);
+  const rotte = percorsi.length ? percorsi : ["/dashboard"];
+  const browser = await chromium.launch();
+  const out = path.join(__dirname);
+  for (const [nome, vw, tema] of [["1440", { width: 1440, height: 900 }, "light"], ["390", { width: 390, height: 844 }, "light"], ["1440-scuro", { width: 1440, height: 900 }, "dark"]]) {
+    const ctx = await browser.newContext({ viewport: vw, deviceScaleFactor: 1, colorScheme: tema });
+    await ctx.addInitScript(() => { localStorage.setItem("secure:mystudiolegale_token", JSON.stringify("token-finto")); });
+    await ctx.route(/\/api\//, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(risposta(r.request().url())) }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => console.log("pageerror", nome, e.message));
+    for (const r of rotte) {
+      await page.goto("http://localhost:8081" + r);
+      await page.waitForTimeout(2500);
+      const f = path.join(out, `${prefisso}-${r.replace(/[^\w]+/g, "_").replace(/^_|_$/g, "")}-${nome}.png`);
+      await page.screenshot({ path: f });
+      console.log(f);
+    }
+    await ctx.close();
+  }
+  await browser.close();
+}
+if (require.main === module) main(); else module.exports = { risposta };
