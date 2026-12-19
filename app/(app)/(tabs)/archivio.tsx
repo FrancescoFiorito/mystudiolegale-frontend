@@ -17,6 +17,8 @@ import SwipeToDelete from "@/src/components/SwipeToDelete";
 import { scegliAperturaDocumento } from "@/src/utils/apriDocumentoRemoto";
 import { useApriAtto } from "@/src/utils/apriAtto";
 import { useDebouncedValue } from "@/src/hooks/use-debounced-value";
+import PraticheWeb from "@/src/web/PraticheWeb";
+import { useIsWide } from "@/src/web/useIsWide";
 
 const STATI = ["Tutte", "Aperta", "Chiusa", "Archiviata"];
 
@@ -42,6 +44,7 @@ export default function Archivio() {
   const { t } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string; stato?: string; selectCliente?: string; reopenNew?: string; _t?: string }>();
+  const wide = useIsWide();
   const [tab, setTab] = React.useState<"pratiche" | "documenti" | "parcelle" | "atti">(params.tab === "documenti" ? "documenti" : params.tab === "parcelle" ? "parcelle" : params.tab === "atti" ? "atti" : "pratiche");
 
   // La schermata resta montata quando si cambia tab (e' una delle 3 tab
@@ -78,21 +81,27 @@ export default function Archivio() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
       <Header variant="hero" title="Archivio" />
-      <View style={{ flexDirection: "row", backgroundColor: t.surface, padding: SPACING.md, gap: 8, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
-        <Pressable testID="archivio-tab-pratiche" accessibilityRole="tab" accessibilityState={{ selected: tab === "pratiche" }} onPress={() => setTab("pratiche")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "pratiche" ? t.brand : t.surfaceSecondary }}>
-          <Text style={{ color: tab === "pratiche" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Pratiche</Text>
-        </Pressable>
-        <Pressable testID="archivio-tab-documenti" accessibilityRole="tab" accessibilityState={{ selected: tab === "documenti" }} onPress={() => setTab("documenti")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "documenti" ? t.brand : t.surfaceSecondary }}>
-          <Text style={{ color: tab === "documenti" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Documenti</Text>
-        </Pressable>
-        <Pressable testID="archivio-tab-parcelle" accessibilityRole="tab" accessibilityState={{ selected: tab === "parcelle" }} onPress={() => setTab("parcelle")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "parcelle" ? t.brand : t.surfaceSecondary }}>
-          <Text style={{ color: tab === "parcelle" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Parcelle</Text>
-        </Pressable>
-        <Pressable testID="archivio-tab-atti" accessibilityRole="tab" accessibilityState={{ selected: tab === "atti" }} onPress={() => setTab("atti")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "atti" ? t.brand : t.surfaceSecondary }}>
-          <Text style={{ color: tab === "atti" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Atti</Text>
-        </Pressable>
-      </View>
-      {tab === "pratiche" ? (
+      {!(wide && tab === "pratiche") && (
+        <View style={{ flexDirection: "row", backgroundColor: t.surface, padding: SPACING.md, gap: 8, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
+          {!wide && (
+            <Pressable testID="archivio-tab-pratiche" accessibilityRole="tab" accessibilityState={{ selected: tab === "pratiche" }} onPress={() => setTab("pratiche")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "pratiche" ? t.brand : t.surfaceSecondary }}>
+              <Text style={{ color: tab === "pratiche" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Pratiche</Text>
+            </Pressable>
+          )}
+          <Pressable testID="archivio-tab-documenti" accessibilityRole="tab" accessibilityState={{ selected: tab === "documenti" }} onPress={() => setTab("documenti")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "documenti" ? t.brand : t.surfaceSecondary }}>
+            <Text style={{ color: tab === "documenti" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Documenti</Text>
+          </Pressable>
+          <Pressable testID="archivio-tab-parcelle" accessibilityRole="tab" accessibilityState={{ selected: tab === "parcelle" }} onPress={() => setTab("parcelle")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "parcelle" ? t.brand : t.surfaceSecondary }}>
+            <Text style={{ color: tab === "parcelle" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Parcelle</Text>
+          </Pressable>
+          <Pressable testID="archivio-tab-atti" accessibilityRole="tab" accessibilityState={{ selected: tab === "atti" }} onPress={() => setTab("atti")} style={{ flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: "center", backgroundColor: tab === "atti" ? t.brand : t.surfaceSecondary }}>
+            <Text style={{ color: tab === "atti" ? t.onBrand : t.onSurfaceSecondary, fontWeight: "700", fontSize: 13 }}>Atti</Text>
+          </Pressable>
+        </View>
+      )}
+      {tab === "pratiche" && wide ? (
+        <PraticheWeb statoIniziale={params.stato} />
+      ) : tab === "pratiche" ? (
         <SezionePratiche
           statoIniziale={params.stato}
           navKey={params._t}

@@ -10,9 +10,9 @@ const iso = (g) => { const d = new Date(oggi); d.setDate(d.getDate() + g); retur
 
 const utente = { id: "u1", email: "marco.rinaldi@example.com", nome: "Marco", cognome: "Rinaldi", studio: "Studio Rinaldi & Associati", ruolo: "Avvocato", email_verified: true, piano: "studio" };
 const clienti = [
-  { id: "c1", nome: "Anna", cognome: "Esposito", email: "anna.esposito@example.com", telefono: "333 1234567", tipo: "Privato" },
-  { id: "c2", ragione_sociale: "Ferrari Costruzioni S.r.l.", nome: "", email: "amministrazione@ferraricostruzioni.example", telefono: "02 5550101", tipo: "Azienda", partita_iva: "01234567890" },
-  { id: "c3", nome: "Giulia", cognome: "Colombo", email: "giulia.colombo@example.com", telefono: "347 9876543", tipo: "Privato" },
+  { id: "c1", nome: "Anna", cognome: "Esposito", email: "anna.esposito@example.com", telefono: "333 1234567", tipo: "persona" },
+  { id: "c2", ragione_sociale: "Ferrari Costruzioni S.r.l.", nome: "", email: "amministrazione@ferraricostruzioni.example", telefono: "02 5550101", tipo: "azienda", partita_iva: "01234567890" },
+  { id: "c3", nome: "Giulia", cognome: "Colombo", email: "giulia.colombo@example.com", telefono: "347 9876543", tipo: "persona" },
 ];
 const pratiche = [
   { id: "p1", oggetto: "Ferrari c/ Edilnova S.r.l.", controparte: "Edilnova S.r.l.", tribunale: "Tribunale di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "alta", cliente_id: "c2", valore_causa: 84000, numero: "2026/052" },
@@ -31,8 +31,9 @@ function risposta(url) {
   if (p === "/auth/me") return utente;
   if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
   if (p === "/scadenze") return scadenze;
-  if (p === "/pratiche") return pratiche;
-  if (/^\/pratiche\/\w+$/.test(p)) return pratiche.find((x) => x.id === p.split("/")[2]) || pratiche[0];
+  if (p === "/pratiche") return pratiche.map((x) => ({ ...x, created_at: "2026-03-12T09:00:00", cliente: clienti.find((c) => c.id === x.cliente_id) }));
+  if (/^\/pratiche\/\w+$/.test(p)) { const x = pratiche.find((y) => y.id === p.split("/")[2]) || pratiche[0]; return { ...x, cliente: clienti.find((c) => c.id === x.cliente_id) }; }
+  if (/^\/pratiche\/\w+\/note$/.test(p)) return [{ id: "n1", titolo: "Strategia difensiva", contenuto: "Valutare la costituzione con eccezione di incompetenza territoriale. Richiedere CTU sui vizi dell'opera.", checklist: [{ testo: "Raccogliere la documentazione fotografica", fatto: true }, { testo: "Preparare la memoria istruttoria", fatto: false }] }];
   if (p === "/clienti") return clienti;
   if (/^\/clienti\/\w+$/.test(p)) return clienti.find((x) => x.id === p.split("/")[2]) || clienti[0];
   if (p === "/calendario") return scadenze;

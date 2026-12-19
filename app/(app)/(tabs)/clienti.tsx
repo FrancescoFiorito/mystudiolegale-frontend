@@ -13,6 +13,8 @@ import SwipeBackScreen from "@/src/components/SwipeBackScreen";
 import SwipeToDelete from "@/src/components/SwipeToDelete";
 import { useDebouncedValue } from "@/src/hooks/use-debounced-value";
 import { nomeCliente, inizialiCliente } from "@/src/utils/cliente";
+import ClientiWeb from "@/src/web/ClientiWeb";
+import { useIsWide } from "@/src/web/useIsWide";
 
 export default function Clienti() {
   const { t } = useTheme();
@@ -24,6 +26,8 @@ export default function Clienti() {
   const [show, setShow] = React.useState(false);
   const [form, setForm] = React.useState<any>({ nome: "", cognome: "", ragione_sociale: "", tipo: "persona", codice_fiscale: "", partita_iva: "", pec: "", email: "", telefono: "" });
   const [saving, setSaving] = React.useState(false);
+  const wide = useIsWide();
+  const [versione, setVersione] = React.useState(0);
 
   const load = React.useCallback(async (signal?: AbortSignal) => {
     try {
@@ -83,6 +87,7 @@ export default function Clienti() {
       const nuovo = await api.post("/clienti", form);
       setShow(false); setForm({ nome: "", cognome: "", ragione_sociale: "", tipo: "persona", codice_fiscale: "", partita_iva: "", pec: "", email: "", telefono: "" });
       load();
+      setVersione((v) => v + 1);
       if (params.returnTo === "pratica") {
         returnToPratica(nuovo.id);
       }
@@ -128,41 +133,48 @@ export default function Clienti() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Clienti" />
-      <View style={{ backgroundColor: t.surface, paddingTop: SPACING.sm, paddingBottom: SPACING.md, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
-        <View style={[s.searchBox, { backgroundColor: t.surfaceSecondary }]}>
-          <Feather name="search" size={16} color={t.onSurfaceTertiary} />
-          <TextInput testID="clienti-search" accessibilityLabel="Cerca cliente" value={q} onChangeText={setQ} placeholder="Cerca cliente..." placeholderTextColor={t.onSurfaceTertiary} style={{ flex: 1, color: t.onSurface, fontSize: 14 }} />
-        </View>
-      </View>
-      <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
-        {!items ? <ActivityIndicator color={t.brand} /> : items.length === 0 ? (
-          <View style={{ alignItems: "center", paddingVertical: SPACING.xxl }}>
-            <Feather name="users" size={40} color={t.onSurfaceTertiary} />
-            <Text style={{ color: t.onSurfaceTertiary, marginTop: SPACING.sm }}>Nessun cliente</Text>
+      {wide ? (
+        <ClientiWeb versione={versione} />
+      ) : (
+        <>
+          <Header variant="hero" title="Clienti" />
+          <View style={{ backgroundColor: t.surface, paddingTop: SPACING.sm, paddingBottom: SPACING.md, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
+            <View style={[s.searchBox, { backgroundColor: t.surfaceSecondary }]}>
+              <Feather name="search" size={16} color={t.onSurfaceTertiary} />
+              <TextInput testID="clienti-search" accessibilityLabel="Cerca cliente" value={q} onChangeText={setQ} placeholder="Cerca cliente..." placeholderTextColor={t.onSurfaceTertiary} style={{ flex: 1, color: t.onSurface, fontSize: 14 }} />
+            </View>
           </View>
-        ) : items.map((c) => {
-          const name = nomeCliente(c);
-          const initials = inizialiCliente(c);
-          return (
-            <SwipeToDelete key={c.id} testID={`cliente-${c.id}`} onDelete={() => eliminaCliente(c)}>
-              <Pressable testID={`cliente-${c.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/(app)/cliente/[id]", params: { id: c.id } })} style={[s.row, { backgroundColor: t.surface }, SHADOW.card]}>
-                <View style={{ width: 44, height: 44, borderRadius: RADIUS.pill, backgroundColor: t.brandTertiary, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ color: t.brand, fontWeight: "700" }}>{initials}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: t.onSurface, fontWeight: "700" }}>{name}</Text>
-                </View>
-                <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
-              </Pressable>
-            </SwipeToDelete>
-          );
-        })}
-      </ScrollView>
+          <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
+            {!items ? <ActivityIndicator color={t.brand} /> : items.length === 0 ? (
+              <View style={{ alignItems: "center", paddingVertical: SPACING.xxl }}>
+                <Feather name="users" size={40} color={t.onSurfaceTertiary} />
+                <Text style={{ color: t.onSurfaceTertiary, marginTop: SPACING.sm }}>Nessun cliente</Text>
+              </View>
+            ) : items.map((c) => {
+              const name = nomeCliente(c);
+              const initials = inizialiCliente(c);
+              return (
+                <SwipeToDelete key={c.id} testID={`cliente-${c.id}`} onDelete={() => eliminaCliente(c)}>
+                  <Pressable testID={`cliente-${c.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/(app)/cliente/[id]", params: { id: c.id } })} style={[s.row, { backgroundColor: t.surface }, SHADOW.card]}>
+                    <View style={{ width: 44, height: 44, borderRadius: RADIUS.pill, backgroundColor: t.brandTertiary, alignItems: "center", justifyContent: "center" }}>
+                      <Text style={{ color: t.brand, fontWeight: "700" }}>{initials}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: t.onSurface, fontWeight: "700" }}>{name}</Text>
+                    </View>
+                    <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
+                  </Pressable>
+                </SwipeToDelete>
+              );
+            })}
+          </ScrollView>
 
-      <Pressable testID="new-cliente-fab" accessibilityRole="button" accessibilityLabel="Nuovo cliente" onPress={() => setShow(true)} style={[s.fab, { backgroundColor: t.brand }, SHADOW.floating]}>
-        <Feather name="plus" size={22} color={t.onBrand} />
-      </Pressable>
+          <Pressable testID="new-cliente-fab" accessibilityRole="button" accessibilityLabel="Nuovo cliente" onPress={() => setShow(true)} style={[s.fab, { backgroundColor: t.brand }, SHADOW.floating]}>
+            <Feather name="plus" size={22} color={t.onBrand} />
+          </Pressable>
+
+        </>
+      )}
 
       {show ? (
         <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={chiudiNuovoCliente}>
