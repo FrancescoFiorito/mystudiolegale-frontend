@@ -7,11 +7,14 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { useAuth } from "@/src/AuthContext";
 import { SPACING, RADIUS, SHADOW, FONT } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
+import AccessoDiviso from "@/src/web/AccessoDiviso";
 
 export default function Login() {
   const { t } = useTheme();
   const { login } = useAuth();
   const router = useRouter();
+  const wide = useIsWide();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -27,19 +30,8 @@ export default function Login() {
     finally { setLoading(false); }
   };
 
-  return (
-    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={s.hero}>
-            <Image source={t.mode === "dark" ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")} style={s.logoBox} testID="app-logo" accessible={false} resizeMode="contain" />
-            <Text style={[s.title, { color: t.onBrand }]}>MyStudioLegale</Text>
-            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>Il gestionale per avvocati</Text>
-          </View>
-
-          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
-            <Text style={[s.cardTitle, { color: t.onSurface }]}>Accedi</Text>
-
+  const corpo = (
+    <>
             <View style={[s.inputWrap, { backgroundColor: t.surfaceSecondary, borderColor: t.border }]}>
               <Feather name="mail" size={17} color={t.onSurfaceTertiary} />
               <TextInput
@@ -92,6 +84,25 @@ export default function Login() {
             <Pressable testID="go-to-forgot-password" accessibilityRole="button" onPress={() => router.push("/(auth)/forgot-password")} style={s.linkBtn}>
               <Text style={{ color: t.brand, textAlign: "center", fontWeight: "600" }}>Password dimenticata?</Text>
             </Pressable>
+    </>
+  );
+
+  if (wide) return <AccessoDiviso titolo="Accedi" sottotitolo="Entra nel tuo studio">{corpo}</AccessoDiviso>;
+
+  return (
+    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <View style={s.hero}>
+            <Image source={t.mode === "dark" ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")} style={s.logoBox} testID="app-logo" accessible={false} resizeMode="contain" />
+            <Text style={[s.title, { color: t.onBrand }]}>MyStudioLegale</Text>
+            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>Il gestionale per avvocati</Text>
+          </View>
+
+          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+            <Text style={[s.cardTitle, { color: t.onSurface }]}>Accedi</Text>
+
+            {corpo}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

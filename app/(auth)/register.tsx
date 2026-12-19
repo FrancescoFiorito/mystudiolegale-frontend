@@ -9,6 +9,8 @@ import { useTheme } from "@/src/ThemeContext";
 import { useAuth } from "@/src/AuthContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
+import AccessoDiviso from "@/src/web/AccessoDiviso";
 import PasswordFieldLabel from "@/src/components/PasswordFieldLabel";
 import { validatePassword } from "@/src/utils/passwordPolicy";
 
@@ -16,6 +18,7 @@ export default function Register() {
   const { t } = useTheme();
   const { register } = useAuth();
   const router = useRouter();
+  const wide = useIsWide();
   const [form, setForm] = useState({ email: "", password: "", nome: "", cognome: "", studio: "" });
   const [password2, setPassword2] = useState("");
   const [consenso, setConsenso] = useState(false);
@@ -53,6 +56,69 @@ export default function Register() {
     </>
   );
 
+  const formReg = (
+    <View style={s.form}>
+      {field("email", "Email", { autoCapitalize: "none", keyboardType: "email-address", placeholder: "mario.rossi@studio.it" }, true)}
+      <View style={{ height: SPACING.md }} />
+      <PasswordFieldLabel label="Password" required style={[s.label, { color: t.onSurfaceSecondary }]} />
+      <TextInput
+        testID="register-password-input"
+        accessibilityLabel="Password"
+        style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]}
+        placeholderTextColor={t.onSurfaceTertiary}
+        placeholder="Inserisci password"
+        secureTextEntry
+        value={form.password}
+        onChangeText={(v) => set("password", v)}
+      />
+      <View style={{ height: SPACING.md }} />
+      <Text style={[s.label, { color: t.onSurfaceSecondary }]}>Conferma password<Text style={{ color: t.error }}> *</Text></Text>
+      <TextInput
+        testID="register-password2-input"
+        accessibilityLabel="Conferma password"
+        style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]}
+        placeholderTextColor={t.onSurfaceTertiary}
+        placeholder="Ripeti la password"
+        secureTextEntry
+        value={password2}
+        onChangeText={setPassword2}
+      />
+      <View style={{ height: SPACING.md }} />
+      {field("nome", "Nome", { placeholder: "Mario" }, true)}
+      <View style={{ height: SPACING.md }} />
+      {field("cognome", "Cognome", { placeholder: "Rossi" })}
+      <View style={{ height: SPACING.md }} />
+      {field("studio", "Studio legale", { placeholder: "Studio Rossi & Associati" })}
+      <Text style={[s.hint, { color: t.onSurfaceTertiary }]}>* campi obbligatori</Text>
+
+      <Pressable testID="consenso-privacy" accessibilityRole="checkbox" accessibilityState={{ checked: consenso }} onPress={() => setConsenso(!consenso)} style={s.consensoRow}>
+        <View style={[s.checkbox, { borderColor: t.border, backgroundColor: consenso ? t.brand : "transparent" }]}>
+          {consenso ? <Feather name="check" size={14} color={t.onBrand} /> : null}
+        </View>
+        <Text style={{ flex: 1, color: t.onSurfaceSecondary, fontSize: 12, lineHeight: 18 }}>
+          Accetto l'
+          <Text style={{ color: t.brand, fontWeight: "700" }} onPress={() => WebBrowser.openBrowserAsync(`${api.base}/static/privacy.html`)}>
+            informativa sul trattamento dei dati personali
+          </Text>
+          {" "}(GDPR) e confermo di avere il diritto di trattare i dati dei miei clienti su questa piattaforma.
+        </Text>
+      </Pressable>
+
+      {err ? <Text style={[s.err, { color: t.error }]} testID="register-error">{err}</Text> : null}
+      <Pressable
+        testID="register-submit-button"
+        accessibilityRole="button"
+        onPress={submit}
+        disabled={loading}
+        style={[s.btn, { backgroundColor: t.brand, opacity: loading ? 0.6 : 1 }]}
+      >
+        <Text style={[s.btnTxt, { color: t.onBrand }]}>{loading ? "Creazione..." : "Registrati"}</Text>
+      </Pressable>
+    </View>
+  );
+
+  if (wide) return <AccessoDiviso titolo="Crea account" sottotitolo="Registra il tuo studio in pochi passi" onIndietro={() => router.back()}>{formReg}</AccessoDiviso>;
+
   return (
     <SafeAreaView style={[s.wrap, { backgroundColor: t.surface }]}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
@@ -62,64 +128,7 @@ export default function Register() {
           </Pressable>
           <Text style={[s.title, { color: t.onSurface, marginBottom: SPACING.lg }]}>Crea account</Text>
 
-          <View style={s.form}>
-            {field("email", "Email", { autoCapitalize: "none", keyboardType: "email-address", placeholder: "mario.rossi@studio.it" }, true)}
-            <View style={{ height: SPACING.md }} />
-            <PasswordFieldLabel label="Password" required style={[s.label, { color: t.onSurfaceSecondary }]} />
-            <TextInput
-              testID="register-password-input"
-              accessibilityLabel="Password"
-              style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]}
-              placeholderTextColor={t.onSurfaceTertiary}
-              placeholder="Inserisci password"
-              secureTextEntry
-              value={form.password}
-              onChangeText={(v) => set("password", v)}
-            />
-            <View style={{ height: SPACING.md }} />
-            <Text style={[s.label, { color: t.onSurfaceSecondary }]}>Conferma password<Text style={{ color: t.error }}> *</Text></Text>
-            <TextInput
-              testID="register-password2-input"
-              accessibilityLabel="Conferma password"
-              style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]}
-              placeholderTextColor={t.onSurfaceTertiary}
-              placeholder="Ripeti la password"
-              secureTextEntry
-              value={password2}
-              onChangeText={setPassword2}
-            />
-            <View style={{ height: SPACING.md }} />
-            {field("nome", "Nome", { placeholder: "Mario" }, true)}
-            <View style={{ height: SPACING.md }} />
-            {field("cognome", "Cognome", { placeholder: "Rossi" })}
-            <View style={{ height: SPACING.md }} />
-            {field("studio", "Studio legale", { placeholder: "Studio Rossi & Associati" })}
-            <Text style={[s.hint, { color: t.onSurfaceTertiary }]}>* campi obbligatori</Text>
-
-            <Pressable testID="consenso-privacy" accessibilityRole="checkbox" accessibilityState={{ checked: consenso }} onPress={() => setConsenso(!consenso)} style={s.consensoRow}>
-              <View style={[s.checkbox, { borderColor: t.border, backgroundColor: consenso ? t.brand : "transparent" }]}>
-                {consenso ? <Feather name="check" size={14} color={t.onBrand} /> : null}
-              </View>
-              <Text style={{ flex: 1, color: t.onSurfaceSecondary, fontSize: 12, lineHeight: 18 }}>
-                Accetto l'
-                <Text style={{ color: t.brand, fontWeight: "700" }} onPress={() => WebBrowser.openBrowserAsync(`${api.base}/static/privacy.html`)}>
-                  informativa sul trattamento dei dati personali
-                </Text>
-                {" "}(GDPR) e confermo di avere il diritto di trattare i dati dei miei clienti su questa piattaforma.
-              </Text>
-            </Pressable>
-
-            {err ? <Text style={[s.err, { color: t.error }]} testID="register-error">{err}</Text> : null}
-            <Pressable
-              testID="register-submit-button"
-              accessibilityRole="button"
-              onPress={submit}
-              disabled={loading}
-              style={[s.btn, { backgroundColor: t.brand, opacity: loading ? 0.6 : 1 }]}
-            >
-              <Text style={[s.btnTxt, { color: t.onBrand }]}>{loading ? "Creazione..." : "Registrati"}</Text>
-            </Pressable>
-          </View>
+          {formReg}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
