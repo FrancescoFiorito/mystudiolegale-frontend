@@ -12,6 +12,7 @@ import { api } from "@/src/api";
 import { useLocalSearchParams, useRouter, useNavigation } from "expo-router";
 import { SPACING, RADIUS } from "@/src/theme";
 import Header from "@/src/components/Header";
+import { useIsWide } from "@/src/web/useIsWide";
 import PromemoriaInput from "@/src/components/PromemoriaInput";
 import PraticaPicker from "@/src/components/PraticaPicker";
 import OrarioInput from "@/src/components/OrarioInput";
@@ -4699,6 +4700,7 @@ const righeDettaglio = (dett: any[] | undefined, tasso: (d: any) => string, impo
 
 export default function Calcolatori() {
   const { t } = useTheme();
+  const wide = useIsWide();
   const { user } = useAuth();
   const router = useRouter();
   const navigation = useNavigation();
@@ -6106,6 +6108,9 @@ export default function Calcolatori() {
   };
   const etichettaVoce = (v: Exclude<VoceMenuCalcolatori, { tipo: "in_arrivo" }>, categoriaTitolo: string) =>
     v.tipo === "link" ? `${v.nome}, ${categoriaTitolo}, apre una pagina esterna` : `${v.nome}, ${categoriaTitolo}`;
+  // Web >= 1024 px: elenchi a griglia di schede (3 colonne) invece che a colonna singola.
+  const griglia: any = wide ? { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "stretch" } : undefined;
+  const cardW: any = wide ? { flexBasis: "31%", flexGrow: 1, minWidth: 280, marginBottom: 0 } : null;
   const ricercaAttiva = ricercaCalc.trim().length > 0;
   const risultatiRicerca = ricercaAttiva
     ? cercaVociCalcolatori(CATEGORIE_CALC.map((c) => ({ id: c.id, titolo: c.titolo, voci: vociCategoria(c.id) })), ricercaCalc, sottotitoloVoce)
@@ -6113,9 +6118,9 @@ export default function Calcolatori() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Calcolatori" onBack={() => router.back()} />
+      {!wide && <Header variant="hero" title="Calcolatori" onBack={() => router.back()} />}
       <View style={{ backgroundColor: t.surface, paddingTop: SPACING.sm, paddingBottom: SPACING.md, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: SPACING.lg, paddingHorizontal: SPACING.md, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: t.surfaceSecondary }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: wide ? 26 : SPACING.lg, maxWidth: wide ? 560 : undefined, paddingHorizontal: SPACING.md, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: t.surfaceSecondary }}>
           <Feather name="search" size={16} color={t.onSurfaceTertiary} />
           <TextInput
             testID="calcolatori-search" accessibilityLabel="Cerca calcolatore"
@@ -6131,115 +6136,119 @@ export default function Calcolatori() {
           ) : null}
         </View>
       </View>
-      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl + 80 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        {ricercaAttiva ? (
-          risultatiRicerca.length === 0 ? (
-            <View testID="calcolatori-search-vuoto" accessibilityLabel="Nessun calcolatore trovato" style={{ alignItems: "center", paddingVertical: SPACING.xxl }}>
-              <Feather name="search" size={40} color={t.onSurfaceTertiary} />
-              <Text style={{ color: t.onSurfaceTertiary, marginTop: SPACING.sm }}>Nessun calcolatore trovato</Text>
-            </View>
-          ) : risultatiRicerca.map(({ voce: v, categoriaId, categoriaTitolo, sottotitolo }, i) => {
-            const icona = (v.tipo === "calcolatore" ? CALCOLATORI.find((c) => c.id === v.calcId)?.icona : v.tipo === "atto" ? ATTI.find((a) => a.id === v.attoId)?.icona : v.tipo === "modello" ? v.icona : v.tipo === "tabella" ? TABELLE_CONSULTAZIONE[v.tabellaId].icona : v.tipo === "link" ? v.icona : v.tipo === "ricerca" ? RICERCHE[v.ricercaId].icona : undefined) || CATEGORIE_CALC.find((c) => c.id === categoriaId)?.icona;
-            if (v.tipo === "in_arrivo") {
-              return (
-                <View key={`${categoriaId}-${i}`} accessible accessibilityLabel={`${v.nome}, ${categoriaTitolo}, in arrivo`} accessibilityState={{ disabled: true }} style={[st.calcCard, { backgroundColor: t.surfaceSecondary, borderColor: t.border, marginBottom: SPACING.sm, opacity: 0.55 }]}>
-                  <View style={[st.calcIcon, { backgroundColor: t.border }]}>
-                    <Feather name={icona as any} size={18} color={t.onSurfaceTertiary} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: t.onSurfaceSecondary, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
-                    <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{categoriaTitolo}</Text>
-                    <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 2 }}>In arrivo</Text>
-                  </View>
-                </View>
-              );
-            }
-            return (
-              <Pressable
-                key={`${categoriaId}-${i}`}
-                testID={`ricerca-${testIDVoce(v)}`} accessibilityRole={v.tipo === "link" ? "link" : "button"}
-                accessibilityLabel={etichettaVoce(v, categoriaTitolo)}
-                onPress={() => { Keyboard.dismiss(); apriVoce(v); }}
-                style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }]}
-              >
-                <View style={[st.calcIcon, { backgroundColor: t.brandSecondary }]}>
-                  <Feather name={icona as any} size={18} color={t.brand} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: t.onSurface, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
-                  <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{categoriaTitolo}</Text>
-                  {sottotitolo ? <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>{sottotitolo}</Text> : null}
-                </View>
-                <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
-              </Pressable>
-            );
-          })
-        ) : null}
-        {!ricercaAttiva && CATEGORIE_CALC.map((cat) => {
-          const voci = vociCategoria(cat.id);
-          const disponibili = voci.filter((v) => v.tipo !== "in_arrivo").length;
-          return (
-            <Pressable
-              key={cat.id}
-              testID={`categoria-${cat.id}`} accessibilityRole="button"
-              onPress={() => setCategoriaCalc(cat.id)}
-              style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }]}
-            >
-              <View style={[st.calcIcon, { backgroundColor: t.brandSecondary }]}>
-                <Feather name={cat.icona as any} size={18} color={t.brand} />
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl + 80 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <View style={griglia}>
+          {ricercaAttiva ? (
+            risultatiRicerca.length === 0 ? (
+              <View testID="calcolatori-search-vuoto" accessibilityLabel="Nessun calcolatore trovato" style={{ alignItems: "center", paddingVertical: SPACING.xxl }}>
+                <Feather name="search" size={40} color={t.onSurfaceTertiary} />
+                <Text style={{ color: t.onSurfaceTertiary, marginTop: SPACING.sm }}>Nessun calcolatore trovato</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: t.onSurface, fontWeight: "700", fontSize: 14 }}>{cat.titolo}</Text>
-                <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>
-                  {disponibili < voci.length ? `${disponibili} di ${voci.length} voci` : `${voci.length} ${voci.length === 1 ? "voce" : "voci"}`}
-                </Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      {categoriaCalc ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surfaceSecondary }} onDismiss={() => setCategoriaCalc(null)} disabled={!!calcAperto || !!attoAperto || !!modelloAperto || !!tabellaAperta}>
-          <Header variant="hero" title={categoriaCorrente?.titolo || "Calcolatori"} onBack={() => setCategoriaCalc(null)} />
-          <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl }}>
-            {vociCategoria(categoriaCalc).map((v, i) => {
+            ) : risultatiRicerca.map(({ voce: v, categoriaId, categoriaTitolo, sottotitolo }, i) => {
+              const icona = (v.tipo === "calcolatore" ? CALCOLATORI.find((c) => c.id === v.calcId)?.icona : v.tipo === "atto" ? ATTI.find((a) => a.id === v.attoId)?.icona : v.tipo === "modello" ? v.icona : v.tipo === "tabella" ? TABELLE_CONSULTAZIONE[v.tabellaId].icona : v.tipo === "link" ? v.icona : v.tipo === "ricerca" ? RICERCHE[v.ricercaId].icona : undefined) || CATEGORIE_CALC.find((c) => c.id === categoriaId)?.icona;
               if (v.tipo === "in_arrivo") {
                 return (
-                  <View key={i} style={[st.calcCard, { backgroundColor: t.surfaceSecondary, borderColor: t.border, marginBottom: SPACING.sm, opacity: 0.55 }]}>
+                  <View key={`${categoriaId}-${i}`} accessible accessibilityLabel={`${v.nome}, ${categoriaTitolo}, in arrivo`} accessibilityState={{ disabled: true }} style={[st.calcCard, { backgroundColor: t.surfaceSecondary, borderColor: t.border, marginBottom: SPACING.sm, opacity: 0.55 }, cardW]}>
                     <View style={[st.calcIcon, { backgroundColor: t.border }]}>
-                      <Feather name={categoriaCorrente?.icona as any} size={18} color={t.onSurfaceTertiary} />
+                      <Feather name={icona as any} size={18} color={t.onSurfaceTertiary} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: t.onSurfaceSecondary, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
+                      <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{categoriaTitolo}</Text>
                       <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 2 }}>In arrivo</Text>
                     </View>
                   </View>
                 );
               }
-              const sorgente: { icona?: string; sottotitolo?: string } | undefined = v.tipo === "calcolatore" ? CALCOLATORI.find((c) => c.id === v.calcId) : v.tipo === "modello" || v.tipo === "link" ? v : v.tipo === "ricerca" ? RICERCHE[v.ricercaId] : v.tipo === "tabella" ? TABELLE_CONSULTAZIONE[v.tabellaId] : ATTI.find((a) => a.id === v.attoId);
               return (
                 <Pressable
-                  key={i}
-                  testID={testIDVoce(v)} accessibilityRole={v.tipo === "link" ? "link" : "button"}
-                  accessibilityLabel={v.tipo === "link" ? etichettaVoce(v, categoriaCorrente?.titolo || "") : undefined}
-                  onPress={() => apriVoce(v)}
-                  style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }]}
+                  key={`${categoriaId}-${i}`}
+                  testID={`ricerca-${testIDVoce(v)}`} accessibilityRole={v.tipo === "link" ? "link" : "button"}
+                  accessibilityLabel={etichettaVoce(v, categoriaTitolo)}
+                  onPress={() => { Keyboard.dismiss(); apriVoce(v); }}
+                  style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }, cardW]}
                 >
                   <View style={[st.calcIcon, { backgroundColor: t.brandSecondary }]}>
-                    <Feather name={(sorgente?.icona || categoriaCorrente?.icona) as any} size={18} color={t.brand} />
+                    <Feather name={icona as any} size={18} color={t.brand} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: t.onSurface, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
-                    <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>
-                      {sorgente?.sottotitolo}
-                    </Text>
+                    <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2 }}>{categoriaTitolo}</Text>
+                    {sottotitolo ? <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>{sottotitolo}</Text> : null}
                   </View>
                   <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
                 </Pressable>
               );
-            })}
+            })
+          ) : null}
+          {!ricercaAttiva && CATEGORIE_CALC.map((cat) => {
+            const voci = vociCategoria(cat.id);
+            const disponibili = voci.filter((v) => v.tipo !== "in_arrivo").length;
+            return (
+              <Pressable
+                key={cat.id}
+                testID={`categoria-${cat.id}`} accessibilityRole="button"
+                onPress={() => setCategoriaCalc(cat.id)}
+                style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }, cardW]}
+              >
+                <View style={[st.calcIcon, { backgroundColor: t.brandSecondary }]}>
+                  <Feather name={cat.icona as any} size={18} color={t.brand} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: t.onSurface, fontWeight: "700", fontSize: 14 }}>{cat.titolo}</Text>
+                  <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>
+                    {disponibili < voci.length ? `${disponibili} di ${voci.length} voci` : `${voci.length} ${voci.length === 1 ? "voce" : "voci"}`}
+                  </Text>
+                </View>
+                <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+
+      {categoriaCalc ? (
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surfaceSecondary }} onDismiss={() => setCategoriaCalc(null)} disabled={!!calcAperto || !!attoAperto || !!modelloAperto || !!tabellaAperta}>
+          <Header variant="hero" title={categoriaCorrente?.titolo || "Calcolatori"} onBack={() => setCategoriaCalc(null)} />
+          <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl }}>
+            <View style={griglia}>
+              {vociCategoria(categoriaCalc).map((v, i) => {
+                if (v.tipo === "in_arrivo") {
+                  return (
+                    <View key={i} style={[st.calcCard, { backgroundColor: t.surfaceSecondary, borderColor: t.border, marginBottom: SPACING.sm, opacity: 0.55 }, cardW]}>
+                      <View style={[st.calcIcon, { backgroundColor: t.border }]}>
+                        <Feather name={categoriaCorrente?.icona as any} size={18} color={t.onSurfaceTertiary} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: t.onSurfaceSecondary, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
+                        <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 2 }}>In arrivo</Text>
+                      </View>
+                    </View>
+                  );
+                }
+                const sorgente: { icona?: string; sottotitolo?: string } | undefined = v.tipo === "calcolatore" ? CALCOLATORI.find((c) => c.id === v.calcId) : v.tipo === "modello" || v.tipo === "link" ? v : v.tipo === "ricerca" ? RICERCHE[v.ricercaId] : v.tipo === "tabella" ? TABELLE_CONSULTAZIONE[v.tabellaId] : ATTI.find((a) => a.id === v.attoId);
+                return (
+                  <Pressable
+                    key={i}
+                    testID={testIDVoce(v)} accessibilityRole={v.tipo === "link" ? "link" : "button"}
+                    accessibilityLabel={v.tipo === "link" ? etichettaVoce(v, categoriaCorrente?.titolo || "") : undefined}
+                    onPress={() => apriVoce(v)}
+                    style={[st.calcCard, { backgroundColor: t.surface, borderColor: t.border, marginBottom: SPACING.sm }, cardW]}
+                  >
+                    <View style={[st.calcIcon, { backgroundColor: t.brandSecondary }]}>
+                      <Feather name={(sorgente?.icona || categoriaCorrente?.icona) as any} size={18} color={t.brand} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: t.onSurface, fontWeight: "700", fontSize: 14 }}>{v.nome}</Text>
+                      <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>
+                        {sorgente?.sottotitolo}
+                      </Text>
+                    </View>
+                    <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
+                  </Pressable>
+                );
+              })}
+            </View>
           </ScrollView>
         </SwipeBackScreen>
       ) : null}
