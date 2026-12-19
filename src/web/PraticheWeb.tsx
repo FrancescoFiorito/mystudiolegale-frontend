@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { nomeCliente } from "@/src/utils/cliente";
@@ -13,6 +13,7 @@ const STATI = ["Tutte", "Aperta", "Chiusa", "Archiviata"];
 
 // Vista Pratiche per web >= 1024 px: elenco a sinistra, dettaglio a destra.
 export default function PraticheWeb({ idIniziale, statoIniziale }: { idIniziale?: string; statoIniziale?: string }) {
+  const router = useRouter();
   const { t } = useTheme();
   const [items, setItems] = React.useState<any[] | null>(null);
   const [q, setQ] = React.useState("");
@@ -44,6 +45,7 @@ export default function PraticheWeb({ idIniziale, statoIniziale }: { idIniziale?
   return (
     <ListaDettaglio
       q={q} onQ={setQ} placeholder="Cerca pratica, cliente, controparte…" searchTestID="pratiche-search"
+      azione={{ etichetta: "Nuova pratica", testID: "azione-nuova-pratica", onPress: () => router.push({ pathname: "/(app)/dashboard", params: { nuova: "1", _t: String(Date.now()) } }) }}
       filtri={filtri} filtro={stato} onFiltro={setStato}
       caricamento={!items} vuoto="Nessuna pratica"
       righe={filtrate.map((p) => (
