@@ -50,6 +50,10 @@ Il deploy parte **da solo** a ogni merge su `main`: il workflow `.github/workflo
 
 Siccome ogni merge va in produzione, le sessioni automatiche (manutenzione mensile, sessioni senza l'utente presente) **non mergiano** modifiche al backend: aprono la PR e la lasciano all'utente.
 
+## Sito web (Render, `mystudiolegale-web`)
+
+La versione web è un sito statico su Render (servizio `mystudiolegale-web`, https://mystudiolegale-web.onrender.com). **Non si aggiorna da solo**: dopo ogni merge su `main` che tocca l'app, lancia un deploy manuale del servizio `mystudiolegale-web` con il connettore Render (`trigger_deploy`) e controlla con `list_deploys` che vada `live` (circa 1-2 minuti). Decisione dell'utente: niente aggiornamento automatico per ora. La regola Rewrite `/*` → `/index.html` è già impostata su Render.
+
 ## Pattern UI stabiliti
 
 - Per overlay "a schermo intero" aperti da stato locale (non route vere), usa `SwipeBackScreen` (`src/components/SwipeBackScreen.tsx`) con `onDismiss` per chiuderli, invece del `<Modal>` di React Native — quest'ultimo non supporta lo swipe-da-sinistra-per-tornare-indietro usato nel resto dell'app.
