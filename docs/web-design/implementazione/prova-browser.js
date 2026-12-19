@@ -1,6 +1,7 @@
 // Prova nel browser dell'interfaccia web: serve `npx expo start --web --port 8081`
 // in un altro terminale. Le chiamate al backend sono intercettate e risposte con
 // dati di fantasia (nessuna richiesta parte verso la produzione).
+// Percorso con passi (e nome file facoltativo "nome@/percorso#passi"): "/calcolatori#fill:calcolatori-search=interessi,click:ricerca-calc-interessi-legali".
 // Uso: [SENZA_TOKEN=1] [EMAIL_NON_VERIFICATA=1] node prova-browser.js <prefisso> [percorso ...]   (screenshot 1440x900 e 390x844)
 const { chromium } = require("playwright");
 const path = require("path");
@@ -32,12 +33,30 @@ const scadenze = [
   { id: "s5", titolo: "Notifica atto di precetto", data: iso(5), ora: "10:00", categoria: "scadenza", priorita: "media", completata: false },
 ];
 
-function risposta(url) {
+const titoliModelli = { "attestazione-conformita": "Attestazione Conformità", "relata-notifica-pec": "Relata Notifica PEC", "fascicolo-di-parte": "Fascicolo di Parte", "indice-allegati": "Indice Allegati", "lettera-adeguamento-canone": "Lettera Adeguamento Canone Locazione", "atto-precetto": "Atto di Precetto", "decreto-ingiuntivo": "Decreto Ingiuntivo", "sfratto-morosita": "Sfratto per Morosità" };
+const maiuscolaIniziale = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+function risposta(url, metodo = "GET", corpo = null) {
   const u = new URL(url);
   const p = u.pathname.replace(/^\/api/, "");
   if (p === "/auth/me") return process.env.EMAIL_NON_VERIFICATA ? { ...utente, email_verified: false } : utente;
   if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
   if (p === "/audit-log") return log;
+  // Modelli d'atto: il titolo dell'anteprima deriva dal modello richiesto (dall'endpoint), cosi' corrisponde sempre a quello mostrato.
+  if (metodo === "POST" && p.startsWith("/atti-modello/")) {
+    const slug = p.split("/")[2];
+    const titolo = titoliModelli[slug] || maiuscolaIniziale(slug.replace(/-/g, " "));
+    return { titolo, sottotitolo: "Studio Rinaldi & Associati", sezioni: [{ titolo: null, righe: [{ etichetta: "Avvocato", valore: "Marco Rinaldi" }], testo: null }], note: null, testo: `${titolo.toUpperCase()}\n\nIl sottoscritto Avv. Marco Rinaldi, del Foro di Milano, con studio in Via Roma 12, dichiara quanto segue.\n\n[Testo di prova generato per il modello "${titolo}".]`, promemoria: ["Verificare i dati prima del deposito."] };
+  }
+  // Atti-bozza: il titolo deriva dal tipo richiesto nel corpo.
+  if (metodo === "POST" && p === "/atti") {
+    const tipo = (corpo && corpo.tipo) || "atto";
+    return { id: "a1", tipo, titolo: maiuscolaIniziale(String(tipo).replace(/_/g, " ")) };
+  }
+  if (metodo === "POST" && p === "/calc/interessi-legali") return { interessi: 1284.37, totale: 11284.37, dettaglio: [
+    { dal: "2025-01-01", al: "2025-12-31", tasso_pct: 2.0, interesse: 200 },
+    { dal: "2026-01-01", al: "2026-12-19", tasso_pct: 1.6, interesse: 1084.37 },
+  ] };
   if (p === "/team") return { membri: [
     { id: "u1", nome: "Marco", cognome: "Rinaldi", email: "marco.rinaldi@example.com", ruolo: "Amministratore" },
     { id: "u2", nome: "Elena", cognome: "Sala", email: "elena.sala@example.com", ruolo: "Avvocato" },
@@ -67,13 +86,28 @@ async function main() {
     const ctx = await browser.newContext({ viewport: vw, deviceScaleFactor: 1, colorScheme: tema });
     // SENZA_TOKEN=1: utente non collegato (pagine di accesso); EMAIL_NON_VERIFICATA=1: pagina di verifica email.
     if (!process.env.SENZA_TOKEN) await ctx.addInitScript(() => { localStorage.setItem("secure:mystudiolegale_token", JSON.stringify("token-finto")); });
-    await ctx.route(/\/api\//, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(risposta(r.request().url())) }));
+    await ctx.route(/\/api\//, (r) => {
+      let corpo = null;
+      try { corpo = r.request().postDataJSON(); } catch {}
+      r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(risposta(r.request().url(), r.request().method(), corpo)) });
+    });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.log("pageerror", nome, e.message));
     for (const r of rotte) {
-      await page.goto("http://localhost:8081" + r);
+      // "/percorso#click:testID,fill:testID=testo": dopo il caricamento esegue i passi indicati (per aprire finestre, calcolatori, ecc.).
+      // Con "etichetta@" davanti il file prende quel nome invece del percorso.
+      const [etichetta, senzaEtichetta] = r.includes("@/") ? r.split("@/") : [null, r];
+      const [rotta0, passi = ""] = (etichetta ? "/" + senzaEtichetta : senzaEtichetta).split("#");
+      const rotta = rotta0;
+      await page.goto("http://localhost:8081" + rotta);
       await page.waitForTimeout(2500);
-      const f = path.join(out, `${prefisso}-${r.replace(/[^\w]+/g, "_").replace(/^_|_$/g, "")}-${nome}.png`);
+      for (const passo of passi.split(",").filter(Boolean)) {
+        const [azione, resto] = [passo.slice(0, passo.indexOf(":")), passo.slice(passo.indexOf(":") + 1)];
+        if (azione === "fill") { const [id, ...v] = resto.split("="); await page.getByTestId(id).first().fill(v.join("=")); }
+        else if (azione === "click") await page.getByTestId(resto).first().click();
+        await page.waitForTimeout(700);
+      }
+      const f = path.join(out, `${prefisso}-${(etichetta || r).replace(/[^\w]+/g, "_").replace(/^_|_$/g, "")}-${nome}.png`);
       await page.screenshot({ path: f });
       console.log(f);
     }
