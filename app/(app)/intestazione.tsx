@@ -11,6 +11,8 @@ import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
 import { anteprimaIntestazione } from "@/src/utils/esportaDocumento";
+import { useIsWide } from "@/src/web/useIsWide";
+import Leggibile from "@/src/web/Leggibile";
 
 // Schermata "Intestazione documenti": l'intestazione professionale dello
 // studio che compare sui PDF e Word esportati dai calcolatori (piani Pro e
@@ -40,6 +42,7 @@ const vuoti = (): Valori => Object.fromEntries(CAMPI.map((c) => [c.key, ""])) as
 export default function Intestazione() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const [valori, setValori] = React.useState<Valori>(vuoti());
   const [stato, setStato] = React.useState<Stato | null>(null);
   const [errore, setErrore] = React.useState<string | null>(null);
@@ -194,9 +197,10 @@ export default function Intestazione() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Intestazione documenti" onBack={() => router.back()} backTestID="intestazione-indietro" />
+      {!wide && <Header variant="hero" title="Intestazione documenti" onBack={() => router.back()} backTestID="intestazione-indietro" />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+          <Leggibile max={1040}>
           {errore ? (
             <Text testID="intestazione-errore" accessibilityRole="alert" style={{ color: t.error, marginBottom: SPACING.md }}>{errore}</Text>
           ) : null}
@@ -205,7 +209,8 @@ export default function Intestazione() {
           {stato && stato.abilitata && !stato.modificabile ? riquadro("intestazione-permesso", "L'intestazione può essere modificata solo da chi gestisce lo studio.", false) : null}
 
           {stato ? (
-            <>
+            <View style={wide ? { flexDirection: "row", gap: 28, alignItems: "flex-start" } : undefined}>
+              <View style={wide ? { width: 300 } : undefined}>
               <Text style={[s.section, { color: t.onSurfaceSecondary, marginTop: 0 }]}>LOGO</Text>
               <View style={[s.card, { backgroundColor: t.surface }, SHADOW.card]}>
                 {stato.ha_logo ? (
@@ -234,10 +239,13 @@ export default function Intestazione() {
                   </View>
                 ) : null}
               </View>
+              </View>
 
-              <Text style={[s.section, { color: t.onSurfaceSecondary }]}>DATI DELLO STUDIO</Text>
+              <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
+              <Text style={[s.section, { color: t.onSurfaceSecondary, marginTop: wide ? 0 : undefined }]}>DATI DELLO STUDIO</Text>
+              <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
               {CAMPI.map((c) => (
-                <View key={c.key}>
+                <View key={c.key} style={wide ? { width: c.key === "piede" || c.key === "nome_studio" || c.key === "indirizzo" ? "100%" : "48.5%" } : undefined}>
                   <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{c.label}</Text>
                   <TextInput
                     testID={`intestazione-${c.key}`}
@@ -252,21 +260,24 @@ export default function Intestazione() {
                   />
                 </View>
               ))}
+              </View>
 
               {!sololettura ? (
-                <Pressable testID="intestazione-salva" accessibilityRole="button" accessibilityLabel="Salva" accessibilityState={{ busy: salvando, disabled: salvando }} onPress={salva} disabled={salvando} style={[s.submit, { backgroundColor: t.brand, opacity: salvando ? 0.6 : 1 }]}>
+                <Pressable testID="intestazione-salva" accessibilityRole="button" accessibilityLabel="Salva" accessibilityState={{ busy: salvando, disabled: salvando }} onPress={salva} disabled={salvando} style={[s.submit, wide && s.submitWeb, { backgroundColor: t.brand, opacity: salvando ? 0.6 : 1 }]}>
                   <Text style={{ color: t.onBrand, fontWeight: "700" }}>{salvando ? "Salvataggio..." : "Salva"}</Text>
                 </Pressable>
               ) : null}
-              <Pressable testID="intestazione-anteprima" accessibilityRole="button" accessibilityLabel="Anteprima PDF" accessibilityState={{ busy: anteprima, disabled: anteprima }} onPress={mostraAnteprima} disabled={anteprima} style={[s.submit, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.brand, opacity: anteprima ? 0.6 : 1, marginTop: SPACING.sm }]}>
+              <Pressable testID="intestazione-anteprima" accessibilityRole="button" accessibilityLabel="Anteprima PDF" accessibilityState={{ busy: anteprima, disabled: anteprima }} onPress={mostraAnteprima} disabled={anteprima} style={[s.submit, wide && s.submitWeb, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.brand, opacity: anteprima ? 0.6 : 1, marginTop: SPACING.sm }]}>
                 {anteprima ? <ActivityIndicator size="small" color={t.brand} /> : null}
                 <Text style={{ color: t.brand, fontWeight: "700" }}>{anteprima ? "Creo l'anteprima..." : "Anteprima PDF"}</Text>
               </Pressable>
               <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: SPACING.xs }}>
                 {sporco ? "Hai modifiche non salvate: l'anteprima mostra l'intestazione salvata." : "L'anteprima mostra l'intestazione salvata."}
               </Text>
-            </>
+              </View>
+            </View>
           ) : null}
+          </Leggibile>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -280,5 +291,6 @@ const s = StyleSheet.create({
   card: { borderRadius: RADIUS.lg, padding: SPACING.md },
   logoBox: { height: 110, borderWidth: 1, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", overflow: "hidden", padding: SPACING.sm },
   btn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, padding: 10, borderRadius: RADIUS.md },
+  submitWeb: { alignSelf: "flex-start", paddingHorizontal: 32 },
   submit: { marginTop: SPACING.lg, paddingVertical: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 8 },
 });

@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect } from "react";
-import { StyleSheet, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, runOnJS, Easing } from "react-native-reanimated";
 import { SafeAreaView, SafeAreaViewProps } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useTheme } from "@/src/ThemeContext";
+import { useIsWide } from "@/src/web/useIsWide";
 
 // Avvolge una schermata con la gesture "scorri da sinistra verso destra per
 // tornare indietro". A differenza di una semplice PanGestureHandler che
@@ -25,14 +27,19 @@ import { useRouter } from "expo-router";
 // gesture sarebbero annidate e potrebbero scattare entrambe sulla stessa
 // swipe (chiusura dell'overlay + back della schermata sotto). In quel caso
 // passa disabled sulla SwipeBackScreen esterna finche' l'overlay e' aperto.
-type Props = SafeAreaViewProps & { onDismiss?: () => void; disabled?: boolean };
+//
+// `finestra` (solo web, layout largo >= 1024 px): invece di coprire la
+// schermata, l'overlay si apre come finestra di dialogo centrata, con sfondo
+// scurito. Sul telefono e sotto i 1024 px il prop viene ignorato.
+type Props = SafeAreaViewProps & { onDismiss?: () => void; disabled?: boolean; finestra?: boolean | { larghezza?: number; altezza?: number } };
 
 const COMMIT_DISTANCE = 80;
 const COMMIT_VELOCITY = 800;
 
-export default function SwipeBackScreen({ onDismiss, disabled, ...props }: Props) {
+export default function SwipeBackScreen({ onDismiss, disabled, finestra, ...props }: Props) {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const wide = useIsWide();
+  const { width, height } = useWindowDimensions();
   const translateX = useSharedValue(width);
   const dismiss = onDismiss ?? (() => router.back());
 
@@ -83,12 +90,40 @@ export default function SwipeBackScreen({ onDismiss, disabled, ...props }: Props
     transform: [{ translateX: translateX.value }],
   }));
 
+  if (finestra && onDismiss && wide) {
+    const opz = typeof finestra === "object" ? finestra : {};
+    return (
+      <FinestraDialogo onChiudi={onDismiss} larghezza={Math.min(opz.larghezza ?? 760, width - 64)} altezza={Math.min(opz.altezza ?? 760, height - 64)} style={props.style}>
+        {props.children}
+      </FinestraDialogo>
+    );
+  }
+
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.fill, animatedStyle, styles.shadow]}>
         <SafeAreaView {...props} style={[styles.grow, props.style]} />
       </Animated.View>
     </GestureDetector>
+  );
+}
+
+// Finestra di dialogo del layout desktop: sfondo scurito (clic o Esc per chiudere)
+// e riquadro centrato. `fixed` la fa coprire l'intera finestra, menu laterale compreso.
+function FinestraDialogo({ onChiudi, larghezza, altezza, style, children }: { onChiudi: () => void; larghezza: number; altezza: number; style?: any; children: React.ReactNode }) {
+  const { t } = useTheme();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onChiudi(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onChiudi]);
+  return (
+    <View testID="finestra-dialogo" style={{ position: "fixed" as any, top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, alignItems: "center", justifyContent: "center" }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Chiudi la finestra" onPress={onChiudi} style={[StyleSheet.absoluteFillObject, { backgroundColor: "rgba(11,18,32,0.55)", cursor: "default" } as any]} />
+      <View style={[{ width: larghezza, height: altezza, borderRadius: 14, overflow: "hidden", backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, shadowColor: "#0B1220", shadowOpacity: 0.3, shadowRadius: 40, shadowOffset: { width: 0, height: 16 } }, style]}>
+        {children}
+      </View>
+    </View>
   );
 }
 
