@@ -125,7 +125,6 @@ export default function DashboardWeb({ kpi, onNuovaPratica }: { kpi: Kpi; onNuov
             {recenti.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic", padding: 16 }}>Nessuna pratica</Text> : recenti.map((p, i) => (
               <Pressable key={p.id} testID={`dash-pratica-${p.id}`} accessibilityRole="button" accessibilityLabel={p.oggetto} onPress={() => router.push({ pathname: "/(app)/pratica/[id]", params: { id: p.id } })}>
                 <Riga ultima={i === recenti.length - 1}>
-                  {p.numero ? <Text style={{ width: 66, color: t.onSurfaceSecondary, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>{p.numero}</Text> : null}
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text numberOfLines={1} style={{ color: t.onSurface, fontWeight: "700", fontSize: 13 }}>{p.oggetto}</Text>
                     <Text numberOfLines={1} style={{ color: t.onSurfaceTertiary, fontSize: 11.5 }}>{[p.cliente && nomeCliente(p.cliente), p.tribunale].filter(Boolean).join(" · ")}</Text>
