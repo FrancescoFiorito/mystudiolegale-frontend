@@ -3,8 +3,9 @@ import { View, Text, Pressable, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
-import { useAuth, useHasPerm } from "@/src/AuthContext";
+import { useAuth } from "@/src/AuthContext";
 import { api } from "@/src/api";
+import { useHoverRitardato } from "./useHoverRitardato";
 import { FONT } from "@/src/theme";
 import { nomeCliente } from "@/src/utils/cliente";
 import { formatEuro } from "@/src/utils/formatoItaliano";
@@ -21,7 +22,6 @@ const etichettaGiorno = (iso: string) => {
   return new Date(iso + "T00:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric" }).replace(/^\w/, (c) => c.toUpperCase());
 };
 
-const AZIONE_ICON: Record<string, string> = { creata: "plus-circle", creato: "plus-circle", modificata: "edit-2", modificato: "edit-2", eliminata: "trash-2", eliminato: "trash-2", caricato: "upload", login: "log-in", emessa: "check-circle" };
 
 function Scheda({ icona, titolo, link, onLink, badge, children, testID }: { icona?: string; titolo: string; link?: string; onLink?: () => void; badge?: React.ReactNode; children: React.ReactNode; testID?: string }) {
   const { t } = useTheme();
@@ -45,21 +45,18 @@ function Chip({ testo, tono }: { testo: string; tono: "err" | "warn" | "ok" | "b
 }
 
 // Dashboard a griglia per web >= 1024 px: schede KPI, scadenze imminenti,
-// pratiche recenti, prossimi impegni, attivita' recente e azioni rapide.
+// pratiche recenti e prossimi impegni; azioni rapide in evidenza in alto.
 export default function DashboardWeb({ kpi, onNuovaPratica }: { kpi: Kpi; onNuovaPratica: () => void }) {
   const { t } = useTheme();
   const { user } = useAuth();
   const router = useRouter();
-  const puoVedereAudit = useHasPerm("view_audit");
   const [scadenze, setScadenze] = React.useState<any[]>([]);
   const [pratiche, setPratiche] = React.useState<any[]>([]);
-  const [log, setLog] = React.useState<any[]>([]);
 
   React.useEffect(() => {
     api.get("/scadenze").then(setScadenze).catch(() => {});
     api.get("/pratiche").then(setPratiche).catch(() => {});
-    if (puoVedereAudit) api.get("/audit-log").then((l: any[]) => setLog((l || []).slice(0, 5))).catch(() => {});
-  }, [puoVedereAudit]);
+  }, []);
 
   const oggi = ISO(new Date());
   const aperte = scadenze.filter((s) => !s.completata && s.data >= oggi).sort((a, b) => (a.data + chiaveOrdinamentoOra(a.ora)).localeCompare(b.data + chiaveOrdinamentoOra(b.ora)));
@@ -87,6 +84,15 @@ export default function DashboardWeb({ kpi, onNuovaPratica }: { kpi: Kpi; onNuov
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
         <Text style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 19 }}>{saluto}{user?.nome ? `, ${user.nome}` : ""}.</Text>
         <Text style={{ color: t.onSurfaceTertiary, fontSize: 13 }}>{dataEstesa}{kpi.scadenze_settimana > 0 ? ` · ${kpi.scadenze_settimana} ${kpi.scadenze_settimana === 1 ? "scadenza" : "scadenze"} questa settimana` : ""}</Text>
+      </View>
+
+      <View testID="azioni-rapide" style={{ flexDirection: "row", gap: 14 }}>
+        {[
+          { id: "nuova-pratica-btn", icona: "folder-plus", et: "Nuova pratica", sotto: "Apri un nuovo fascicolo", tasto: "N", onPress: onNuovaPratica },
+          { id: "azione-clienti", icona: "user-plus", et: "Nuovo cliente", sotto: "Aggiungi un cliente", tasto: "C", onPress: () => router.push({ pathname: "/(app)/clienti", params: { autoNew: "1", _t: String(Date.now()) } }) },
+          { id: "azione-scadenza", icona: "clock", et: "Nuova scadenza", sotto: "Udienze e termini", onPress: () => vaiCal("Mese") },
+          { id: "calcolatori-btn", icona: "percent", et: "Calcolatori", sotto: "Interessi, parcelle, atti", onPress: () => router.push({ pathname: "/(app)/calcolatori", params: { _t: String(Date.now()) } }) },
+        ].map((a, i) => <AzioneRapida key={a.id} {...a} primaria={i === 0} />)}
       </View>
 
       <View style={{ flexDirection: "row", gap: 14 }}>
@@ -156,38 +162,29 @@ export default function DashboardWeb({ kpi, onNuovaPratica }: { kpi: Kpi; onNuov
             ))}
           </Scheda>
 
-          {puoVedereAudit && log.length > 0 ? (
-            <Scheda testID="scheda-attivita" icona="activity" titolo="Attività recente" link="Registro" onLink={() => router.push("/(app)/audit")}>
-              {log.map((l, i) => (
-                <Riga key={l.id} ultima={i === log.length - 1}>
-                  <Feather name={(AZIONE_ICON[l.azione] || "activity") as any} size={14} color={t.onSurfaceSecondary} />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text numberOfLines={2} style={{ color: t.onSurface, fontSize: 12.5 }}><Text style={{ fontWeight: "700" }}>{String(l.user_email || "").split("@")[0]}</Text> · {l.azione} {l.entita}</Text>
-                    {l.dettagli ? <Text numberOfLines={1} style={{ color: t.onSurfaceTertiary, fontSize: 11.5 }}>{l.dettagli}</Text> : null}
-                  </View>
-                </Riga>
-              ))}
-            </Scheda>
-          ) : null}
-
-          <Scheda titolo="Azioni rapide">
-            <View style={{ padding: 12, flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {[
-                { id: "nuova-pratica-btn", icona: "folder-plus", et: "Nuova pratica", tasto: "N", onPress: onNuovaPratica },
-                { id: "azione-clienti", icona: "user-plus", et: "Nuovo cliente", tasto: "C", onPress: () => router.push({ pathname: "/(app)/clienti", params: { autoNew: "1", _t: String(Date.now()) } }) },
-                { id: "azione-scadenza", icona: "clock", et: "Nuova scadenza", tasto: "S", onPress: () => vaiCal("Mese") },
-                { id: "calcolatori-btn", icona: "percent", et: "Calcolatori", tasto: "L", onPress: () => router.push({ pathname: "/(app)/calcolatori", params: { _t: String(Date.now()) } }) },
-              ].map((a) => (
-                <Pressable key={a.id} testID={a.id} accessibilityRole="button" onPress={a.onPress} style={{ width: "48%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 7, height: 36, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: t.borderStrong, backgroundColor: t.surface }}>
-                  <Feather name={a.icona as any} size={14} color={t.onSurface} />
-                  <Text style={{ color: t.onSurface, fontWeight: "600", fontSize: 13 }}>{a.et}</Text>
-                  <Text style={{ marginLeft: "auto", color: t.onSurfaceTertiary, fontSize: 11 }}>{a.tasto}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </Scheda>
         </View>
       </View>
     </ScrollView>
+  );
+}
+
+// Azione rapida in evidenza. La lettera della scorciatoia compare solo tenendo
+// il mouse fermo sul pulsante.
+function AzioneRapida({ id, icona, et, sotto, tasto, onPress, primaria }: { id: string; icona: string; et: string; sotto: string; tasto?: string; onPress: () => void; primaria: boolean }) {
+  const { t } = useTheme();
+  const hover = useHoverRitardato();
+  return (
+    <Pressable testID={id} accessibilityRole="button" accessibilityLabel={et} onPress={onPress} onHoverIn={hover.onHoverIn} onHoverOut={hover.onHoverOut} style={({ hovered }: any) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 18, paddingVertical: 18, borderRadius: 14, borderWidth: primaria ? 0 : 1, borderColor: t.borderStrong, backgroundColor: primaria ? t.brand : t.surface, opacity: hovered ? 0.92 : 1 })}>
+      <View style={{ width: 46, height: 46, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: primaria ? "rgba(255,255,255,0.14)" : t.brandSecondary }}>
+        <Feather name={icona as any} size={22} color={primaria ? t.gold : t.brand} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ color: primaria ? "#FFFFFF" : t.onSurface, fontWeight: "700", fontSize: 15.5 }}>{et}</Text>
+        <Text numberOfLines={1} style={{ color: primaria ? "rgba(255,255,255,0.72)" : t.onSurfaceTertiary, fontSize: 12, marginTop: 2 }}>{sotto}</Text>
+      </View>
+      {tasto && hover.visibile ? (
+        <Text style={{ color: primaria ? "rgba(255,255,255,0.6)" : t.onSurfaceTertiary, fontSize: 11, fontWeight: "700", borderWidth: 1, borderColor: primaria ? "rgba(255,255,255,0.3)" : t.border, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>{tasto}</Text>
+      ) : null}
+    </Pressable>
   );
 }
