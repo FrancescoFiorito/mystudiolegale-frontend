@@ -19,10 +19,17 @@ const pratiche = [
   { id: "p2", oggetto: "Esposito / Mariani", controparte: "Mariani", tribunale: "Tribunale di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "media", cliente_id: "c1", valore_causa: 0, numero: "2026/051" },
   { id: "p3", oggetto: "Colombo c/ Assicurazioni Alfa", controparte: "Assicurazioni Alfa", tribunale: "Corte d'Appello di Milano", tipo_procedimento: "Civile", stato: "Aperta", priorita: "media", cliente_id: "c3", valore_causa: 126500, numero: "2026/047" },
 ];
+const log = [
+  { id: "l1", user_email: "marco.rinaldi@example.com", azione: "creata", entita: "pratica", dettagli: "Ferrari c/ Edilnova S.r.l.", created_at: "2026-12-18T16:20:00" },
+  { id: "l2", user_email: "elena.sala@example.com", azione: "caricato", entita: "documento", dettagli: "Citazione_notificata.pdf", created_at: "2026-12-18T11:05:00" },
+  { id: "l3", user_email: "marco.rinaldi@example.com", azione: "modificata", entita: "cliente", dettagli: "Anna Esposito", created_at: "2026-12-17T18:40:00" },
+];
 const scadenze = [
-  { id: "s1", titolo: "Deposito memorie ex art. 171-ter n. 2", data: iso(0), ora: "09:30", categoria: "Udienza", pratica_id: "p1", completata: false },
-  { id: "s2", titolo: "Termine opposizione a decreto ingiuntivo", data: iso(2), ora: "11:00", categoria: "Scadenza", pratica_id: "p3", completata: false },
-  { id: "s3", titolo: "Udienza di comparizione", data: iso(3), ora: "14:30", categoria: "Udienza", pratica_id: "p2", completata: false },
+  { id: "s1", titolo: "Deposito memorie ex art. 171-ter n. 2", data: iso(0), ora: "09:30", categoria: "udienza", priorita: "alta", pratica: { oggetto: "Ferrari c/ Edilnova S.r.l. · R.G. 4521/2026" }, pratica_id: "p1", completata: false },
+  { id: "s2", titolo: "Termine opposizione a decreto ingiuntivo", data: iso(2), ora: "11:00", categoria: "scadenza", priorita: "alta", pratica: { oggetto: "Colombo c/ Assicurazioni Alfa" }, pratica_id: "p3", completata: false },
+  { id: "s3", titolo: "Udienza di comparizione", data: iso(3), ora: "14:30", categoria: "udienza", priorita: "media", pratica: { oggetto: "Esposito / Mariani" }, pratica_id: "p2", completata: false },
+  { id: "s4", titolo: "Colloquio con la cliente", data: iso(0), ora: "15:00", categoria: "colloquio", priorita: "media", completata: false },
+  { id: "s5", titolo: "Notifica atto di precetto", data: iso(5), ora: "10:00", categoria: "scadenza", priorita: "media", completata: false },
 ];
 
 function risposta(url) {
@@ -30,6 +37,7 @@ function risposta(url) {
   const p = u.pathname.replace(/^\/api/, "");
   if (p === "/auth/me") return utente;
   if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
+  if (p === "/audit-log") return log;
   if (p === "/scadenze") return scadenze;
   if (p === "/pratiche") return pratiche.map((x) => ({ ...x, created_at: "2026-03-12T09:00:00", cliente: clienti.find((c) => c.id === x.cliente_id) }));
   if (/^\/pratiche\/\w+$/.test(p)) { const x = pratiche.find((y) => y.id === p.split("/")[2]) || pratiche[0]; return { ...x, cliente: clienti.find((c) => c.id === x.cliente_id) }; }

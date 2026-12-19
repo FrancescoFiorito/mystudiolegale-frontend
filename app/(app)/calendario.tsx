@@ -7,7 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
-import { SPACING, RADIUS, SHADOW } from "@/src/theme";
+import { SPACING, RADIUS, SHADOW, FONT } from "@/src/theme";
 import Header from "@/src/components/Header";
 import DataInput from "@/src/components/DataInput";
 import SelectInput from "@/src/components/SelectInput";
@@ -18,6 +18,7 @@ import PromemoriaInput from "@/src/components/PromemoriaInput";
 import { sincronizzaSeConnesso } from "@/src/utils/calendarioDispositivo";
 import { formatOra, chiaveOrdinamentoOra } from "@/src/utils/orario";
 import { isoToDataIt } from "@/src/utils/formatoItaliano";
+import { useIsWide } from "@/src/web/useIsWide";
 
 const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const DOW = ["L","M","M","G","V","S","D"];
@@ -36,6 +37,7 @@ function parseISODate(s: string) { const [y, m, d] = s.split("-").map(Number); r
 export default function Calendario() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const today = new Date();
   const params = useLocalSearchParams<{ view?: string; _t?: string; day?: string }>();
   const [view, setView] = React.useState<ViewMode>((params.view as ViewMode) && VIEWS.includes(params.view as ViewMode) ? (params.view as ViewMode) : "Mese");
@@ -195,35 +197,103 @@ export default function Calendario() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header
-        variant="hero"
-        title="Calendario"
-        onBack={() => router.back()}
-        right={
-          <Pressable testID="new-evento-btn" accessibilityRole="button" accessibilityLabel="Nuovo evento" onPress={apriNuovo} style={{ width: 38, height: 38, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.18)" }}>
-            <Feather name="plus" size={20} color={t.onBrand} />
-          </Pressable>
-        }
-      />
+      {!wide && (
+        <Header
+          variant="hero"
+          title="Calendario"
+          onBack={() => router.back()}
+          right={
+            <Pressable testID="new-evento-btn" accessibilityRole="button" accessibilityLabel="Nuovo evento" onPress={apriNuovo} style={{ width: 38, height: 38, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.18)" }}>
+              <Feather name="plus" size={20} color={t.onBrand} />
+            </Pressable>
+          }
+        />
 
-      <View style={{ flexDirection: "row", backgroundColor: t.surface, paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.md, gap: 8, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
-        {VIEWS.map((v) => (
-          <Pressable key={v} testID={`cal-view-${v}`} accessibilityRole="tab" accessibilityState={{ selected: view === v }} onPress={() => setView(v)} style={{ flex: 1, paddingVertical: 9, borderRadius: RADIUS.pill, backgroundColor: view === v ? t.brand : t.surfaceSecondary, alignItems: "center" }}>
-            <Text style={{ color: view === v ? t.onBrand : t.onSurfaceSecondary, fontSize: 12, fontWeight: "700" }}>{v}</Text>
-          </Pressable>
-        ))}
-      </View>
+      )}
 
-      <ScrollView contentContainerStyle={{ paddingBottom: SPACING.xxxl + 80 }}>
-        <View style={[s.monthBar, { backgroundColor: t.surface, borderBottomColor: t.border }]}>
-          <Pressable testID="cal-prev" accessibilityRole="button" accessibilityLabel="Precedente" onPress={goPrev}><Feather name="chevron-left" size={22} color={t.onSurface} /></Pressable>
-          <Text style={{ color: t.onSurface, fontSize: 16, fontWeight: "700" }}>
+      {wide ? (
+        <View testID="cal-toolbar" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 26, paddingVertical: 12, backgroundColor: t.surface, borderBottomWidth: 1, borderBottomColor: t.border }}>
+          <View style={{ flexDirection: "row", borderWidth: 1, borderColor: t.borderStrong, borderRadius: 8, overflow: "hidden", height: 34 }}>
+            {VIEWS.map((v, i) => (
+              <Pressable key={v} testID={`cal-view-${v}`} accessibilityRole="tab" accessibilityState={{ selected: view === v }} onPress={() => setView(v)} style={{ paddingHorizontal: 16, justifyContent: "center", backgroundColor: view === v ? t.brand : "transparent", borderRightWidth: i < VIEWS.length - 1 ? 1 : 0, borderRightColor: t.borderStrong }}>
+                <Text style={{ color: view === v ? t.onBrand : t.onSurfaceSecondary, fontSize: 12, fontWeight: "600" }}>{v}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable testID="cal-prev" accessibilityRole="button" accessibilityLabel="Precedente" onPress={goPrev} style={{ width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: t.border, alignItems: "center", justifyContent: "center" }}><Feather name="chevron-left" size={18} color={t.onSurface} /></Pressable>
+          <Text style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 20, minWidth: 190, textAlign: "center" }}>
             {view === "Mese" ? `${MONTHS[m]} ${y}` : view === "Settimana" ? `${isoToDataIt(toISODate(weekDays[0]))} → ${isoToDataIt(toISODate(weekDays[6]))}` : isoToDataIt(toISODate(cursor))}
           </Text>
-          <Pressable testID="cal-next" accessibilityRole="button" accessibilityLabel="Successivo" onPress={goNext}><Feather name="chevron-right" size={22} color={t.onSurface} /></Pressable>
+          <Pressable testID="cal-next" accessibilityRole="button" accessibilityLabel="Successivo" onPress={goNext} style={{ width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: t.border, alignItems: "center", justifyContent: "center" }}><Feather name="chevron-right" size={18} color={t.onSurface} /></Pressable>
+          <Pressable testID="cal-oggi" accessibilityRole="button" onPress={() => { setCursor(today); setSelectedDay(toISODate(today)); }} style={{ height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: t.borderStrong, justifyContent: "center" }}><Text style={{ color: t.onSurface, fontSize: 12, fontWeight: "600" }}>Oggi</Text></Pressable>
+          <View style={{ flex: 1 }} />
+          <Pressable testID="new-evento-btn" accessibilityRole="button" accessibilityLabel="Nuovo evento" onPress={apriNuovo} style={{ height: 34, paddingHorizontal: 14, borderRadius: 9, backgroundColor: t.brand, flexDirection: "row", alignItems: "center", gap: 7 }}>
+            <Feather name="plus" size={15} color={t.onBrand} />
+            <Text style={{ color: t.onBrand, fontWeight: "600", fontSize: 13 }}>Nuovo evento</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View style={{ flexDirection: "row", backgroundColor: t.surface, paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.md, gap: 8, borderBottomWidth: 1, borderBottomColor: t.border, marginTop: SPACING.xs }}>
+          {VIEWS.map((v) => (
+            <Pressable key={v} testID={`cal-view-${v}`} accessibilityRole="tab" accessibilityState={{ selected: view === v }} onPress={() => setView(v)} style={{ flex: 1, paddingVertical: 9, borderRadius: RADIUS.pill, backgroundColor: view === v ? t.brand : t.surfaceSecondary, alignItems: "center" }}>
+              <Text style={{ color: view === v ? t.onBrand : t.onSurfaceSecondary, fontSize: 12, fontWeight: "700" }}>{v}</Text>
+            </Pressable>
+          ))}
         </View>
 
-        {view === "Mese" && (
+      )}
+
+      <ScrollView contentContainerStyle={{ paddingBottom: SPACING.xxxl + 80 }}>
+        {!wide && (
+          <View style={[s.monthBar, { backgroundColor: t.surface, borderBottomColor: t.border }]}>
+            <Pressable testID="cal-prev" accessibilityRole="button" accessibilityLabel="Precedente" onPress={goPrev}><Feather name="chevron-left" size={22} color={t.onSurface} /></Pressable>
+            <Text style={{ color: t.onSurface, fontSize: 16, fontWeight: "700" }}>
+              {view === "Mese" ? `${MONTHS[m]} ${y}` : view === "Settimana" ? `${isoToDataIt(toISODate(weekDays[0]))} → ${isoToDataIt(toISODate(weekDays[6]))}` : isoToDataIt(toISODate(cursor))}
+            </Text>
+            <Pressable testID="cal-next" accessibilityRole="button" accessibilityLabel="Successivo" onPress={goNext}><Feather name="chevron-right" size={22} color={t.onSurface} /></Pressable>
+          </View>
+        )}
+
+        {view === "Mese" && wide && (
+          <View style={{ flexDirection: "row", gap: 16, padding: 26, alignItems: "flex-start" }}>
+            <View testID="cal-mese-largo" style={{ flex: 1, minWidth: 0, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: 12, overflow: "hidden" }}>
+              <View style={{ flexDirection: "row", backgroundColor: t.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: t.border }}>
+                {["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"].map((d) => <Text key={d} style={{ width: "14.2857%", paddingVertical: 9, paddingHorizontal: 10, color: t.onSurfaceTertiary, fontSize: 10.5, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>{d}</Text>)}
+              </View>
+              {Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => cells.slice(w * 7, w * 7 + 7)).map((sett, w, tutte) => (
+                <View key={w} style={{ flexDirection: "row", borderBottomWidth: w === tutte.length - 1 ? 0 : 1, borderBottomColor: t.divider }}>
+                  {Array.from({ length: 7 }, (_, i) => sett[i] ?? null).map((d, i) => {
+                    if (d === null) return <View key={i} style={{ width: "14.2857%", minHeight: 104, backgroundColor: t.surfaceSecondary + "88", borderRightWidth: i < 6 ? 1 : 0, borderRightColor: t.divider }} />;
+                    const ds = `${monthStr}-${String(d).padStart(2, "0")}`;
+                    const ev = [...(evByDay[ds] || [])].sort((a, b) => chiaveOrdinamentoOra(a.ora).localeCompare(chiaveOrdinamentoOra(b.ora)));
+                    const sel = ds === selectedDay;
+                    const isToday = ds === toISODate(today);
+                    return (
+                      <Pressable key={i} testID={`day-${d}`} accessibilityRole="button" accessibilityLabel={ds} accessibilityState={{ selected: sel }} onPress={() => setSelectedDay(ds)} style={{ width: "14.2857%", minHeight: 104, padding: 6, gap: 3, backgroundColor: sel ? t.brandSecondary : "transparent", borderRightWidth: i < 6 ? 1 : 0, borderRightColor: t.divider }}>
+                        <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: isToday ? t.brand : "transparent" }}>
+                          <Text style={{ color: isToday ? t.onBrand : t.onSurface, fontSize: 12.5, fontWeight: isToday || sel ? "800" : "500", fontVariant: ["tabular-nums"] }}>{d}</Text>
+                        </View>
+                        {ev.slice(0, 3).map((e: any) => (
+                          <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 5, borderLeftWidth: 3, borderLeftColor: priColor(e.priorita), backgroundColor: t.surfaceSecondary, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 2 }}>
+                            <Text numberOfLines={1} style={{ flex: 1, color: t.onSurface, fontSize: 11 }}>{e.ora ? `${formatOra(e.ora)} ` : ""}{e.titolo}</Text>
+                          </View>
+                        ))}
+                        {ev.length > 3 ? <Text style={{ color: t.onSurfaceTertiary, fontSize: 11 }}>+{ev.length - 3} altri</Text> : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+            <View testID="cal-pannello-giorno" style={{ width: 340, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: 12, padding: 16 }}>
+              <Text style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 17, marginBottom: SPACING.md }}>{parseISODate(selectedDay).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }).replace(/^\w/, (c) => c.toUpperCase())}</Text>
+              {(evByDay[selectedDay] || []).length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic" }}>Nessun evento</Text> :
+                [...(evByDay[selectedDay] || [])].sort((a, b) => chiaveOrdinamentoOra(a.ora).localeCompare(chiaveOrdinamentoOra(b.ora))).map((e) => <EventCard key={e.id} e={e} />)}
+            </View>
+          </View>
+        )}
+
+        {view === "Mese" && !wide && (
           <>
             <View style={[s.monthCard, { backgroundColor: t.surface }, SHADOW.card]}>
               <View style={{ flexDirection: "row" }}>
@@ -274,7 +344,29 @@ export default function Calendario() {
           </>
         )}
 
-        {view === "Settimana" && (
+        {view === "Settimana" && wide && (
+          <View testID="cal-settimana-larga" style={{ flexDirection: "row", gap: 10, padding: 26, alignItems: "flex-start" }}>
+            {weekDays.map((d) => {
+              const ds = toISODate(d);
+              const ev = [...(evByDay[ds] || [])].sort((a, b) => chiaveOrdinamentoOra(a.ora).localeCompare(chiaveOrdinamentoOra(b.ora)));
+              const isToday = ds === toISODate(today);
+              return (
+                <View key={ds} style={{ flex: 1, minWidth: 0, minHeight: 320, backgroundColor: t.surface, borderWidth: 1, borderColor: isToday ? t.gold : t.border, borderRadius: 12, padding: 10 }}>
+                  <Text style={{ color: isToday ? t.brand : t.onSurfaceTertiary, fontSize: 10.5, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>{["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"][d.getDay() === 0 ? 6 : d.getDay() - 1]}</Text>
+                  <Text style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 22, marginBottom: 8 }}>{d.getDate()}</Text>
+                  {ev.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontSize: 12, fontStyle: "italic" }}>Nessun evento</Text> : ev.map((e: any) => (
+                    <Pressable key={e.id} onLongPress={() => apriSposta(e)} accessibilityRole="button" accessibilityLabel={e.titolo} style={{ borderLeftWidth: 3, borderLeftColor: priColor(e.priorita), backgroundColor: t.surfaceSecondary, borderRadius: 6, padding: 7, marginBottom: 6 }}>
+                      <Text style={{ color: t.onSurfaceTertiary, fontSize: 10.5, fontVariant: ["tabular-nums"] }}>{formatOra(e.ora)}</Text>
+                      <Text style={{ color: t.onSurface, fontSize: 12, fontWeight: "600" }}>{e.titolo}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {view === "Settimana" && !wide && (
           <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.md }}>
             {weekDays.map((d) => {
               const ds = toISODate(d);
@@ -293,7 +385,7 @@ export default function Calendario() {
         )}
 
         {view === "Giorno" && (
-          <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.md }}>
+          <View style={{ paddingHorizontal: wide ? 26 : SPACING.lg, paddingTop: SPACING.md, maxWidth: wide ? 800 : undefined }}>
             {(evByDay[toISODate(cursor)] || []).length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic" }}>Nessun evento in questo giorno</Text> :
               (evByDay[toISODate(cursor)] || []).sort((a, b) => chiaveOrdinamentoOra(a.ora).localeCompare(chiaveOrdinamentoOra(b.ora))).map((e) => <EventCard key={e.id} e={e} />)}
           </View>
