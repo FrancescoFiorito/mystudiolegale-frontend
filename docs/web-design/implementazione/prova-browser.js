@@ -38,6 +38,16 @@ function risposta(url) {
   if (p === "/auth/me") return process.env.EMAIL_NON_VERIFICATA ? { ...utente, email_verified: false } : utente;
   if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
   if (p === "/audit-log") return log;
+  if (p === "/team") return { membri: [
+    { id: "u1", nome: "Marco", cognome: "Rinaldi", email: "marco.rinaldi@example.com", ruolo: "Amministratore" },
+    { id: "u2", nome: "Elena", cognome: "Sala", email: "elena.sala@example.com", ruolo: "Avvocato" },
+    { id: "u3", nome: "", cognome: "", email: "segreteria@studiorinaldi.example", ruolo: "Segreteria" },
+  ] };
+  if (p === "/notifiche") return [
+    { id: "n1", titolo: "Udienza domani alle 09:30", messaggio: "Ferrari c/ Edilnova S.r.l. - Tribunale di Milano", tipo: "warning", letta: false, created_at: "2026-12-18T16:00:00" },
+    { id: "n2", titolo: "Nuovo documento caricato", messaggio: "Citazione_notificata.pdf nella pratica Esposito / Mariani", tipo: "info", letta: true, created_at: "2026-12-17T11:00:00" },
+  ];
+  if (p === "/studio/intestazione") return { abilitata: true, modificabile: true, ha_logo: false, personalizzata: true, nome_studio: "Studio Rinaldi & Associati", indirizzo: "Via Roma 12, 20121 Milano", codice_fiscale: "RNLMRC70A01F205X", partita_iva: "01234567890", telefono: "02 5550101", email: "info@studiorinaldi.example", pec: "studiorinaldi@pec.example", sito_web: "www.studiorinaldi.example", ordine_avvocati: "Milano", assicurazione: "Alfa Assicurazioni n. 123456", piede: "Studio Rinaldi & Associati - P.IVA 01234567890" };
   if (p === "/scadenze") return scadenze;
   if (p === "/pratiche") return pratiche.map((x) => ({ ...x, created_at: "2026-03-12T09:00:00", cliente: clienti.find((c) => c.id === x.cliente_id) }));
   if (/^\/pratiche\/\w+$/.test(p)) { const x = pratiche.find((y) => y.id === p.split("/")[2]) || pratiche[0]; return { ...x, cliente: clienti.find((c) => c.id === x.cliente_id) }; }

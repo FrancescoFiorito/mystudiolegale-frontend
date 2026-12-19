@@ -8,10 +8,13 @@ import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
+import { useIsWide } from "@/src/web/useIsWide";
+import Leggibile from "@/src/web/Leggibile";
 
 export default function Notifiche() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const [items, setItems] = React.useState<any[] | null>(null);
 
   const load = React.useCallback(async () => {
@@ -25,8 +28,9 @@ export default function Notifiche() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Notifiche" onBack={() => router.back()} backTestID="back-btn" />
-      <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
+      {!wide && <Header variant="hero" title="Notifiche" onBack={() => router.back()} backTestID="back-btn" />}
+      <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg }}>
+        <Leggibile max={760}>
         {!items ? <ActivityIndicator color={t.brand} /> : items.length === 0 ? (
           <View style={{ alignItems: "center", paddingVertical: SPACING.xxl }}>
             <Feather name="bell-off" size={40} color={t.onSurfaceTertiary} />
@@ -42,6 +46,7 @@ export default function Notifiche() {
             </View>
           </Pressable>
         ))}
+        </Leggibile>
       </ScrollView>
     </SafeAreaView>
   );

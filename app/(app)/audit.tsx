@@ -8,6 +8,9 @@ import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
+import { useIsWide } from "@/src/web/useIsWide";
+import Leggibile from "@/src/web/Leggibile";
+import TabellaWeb from "@/src/web/TabellaWeb";
 
 const ENTITA = ["", "pratica", "cliente", "documento", "parcella", "cartella", "team", "utente"];
 
@@ -20,6 +23,7 @@ const AZIONE_ICON: Record<string, string> = {
 export default function AuditLog() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const [logs, setLogs] = React.useState<any[]>([]);
   const [filtro, setFiltro] = React.useState("");
 
@@ -39,9 +43,9 @@ export default function AuditLog() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Registro attività" onBack={() => router.back()} />
+      {!wide && <Header variant="hero" title="Registro attività" onBack={() => router.back()} />}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 52 }} contentContainerStyle={{ paddingHorizontal: SPACING.lg, gap: 8, alignItems: "center", height: 52 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 52 }} contentContainerStyle={{ paddingHorizontal: wide ? 26 : SPACING.lg, gap: 8, alignItems: "center", height: 52 }}>
         {ENTITA.map((e) => (
           <Pressable key={e} accessibilityRole="radio" accessibilityLabel={e || "Tutto"} accessibilityState={{ checked: filtro === e }} onPress={() => setFiltro(e)} style={{ flexShrink: 0, paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.pill, backgroundColor: filtro === e ? t.brand : t.surfaceSecondary, borderWidth: 1, borderColor: t.border }}>
             <Text style={{ color: filtro === e ? t.onBrand : t.onSurfaceSecondary, fontSize: 12, textTransform: "capitalize" }}>{e || "Tutto"}</Text>
@@ -49,9 +53,31 @@ export default function AuditLog() {
         ))}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingTop: 0, paddingBottom: SPACING.xxxl }}>
-        {logs.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic", textAlign: "center", marginTop: SPACING.xl }}>Nessuna attività registrata</Text> : null}
-        {logs.map((l) => (
+      <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingTop: wide ? 4 : 0, paddingBottom: SPACING.xxxl }}>
+        {wide ? (
+          <Leggibile max={1100}>
+            <TabellaWeb
+              testID="audit-tabella"
+              righe={logs}
+              chiaveRiga={(l) => l.id}
+              vuoto="Nessuna attività registrata"
+              colonne={[
+                { chiave: "data", titolo: "Data e ora", larghezza: 160, render: (l) => <Text style={{ color: t.onSurfaceSecondary, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>{l.created_at?.slice(0, 19).replace("T", " ")}</Text> },
+                { chiave: "utente", titolo: "Utente", flex: 1.3, render: (l) => <Text numberOfLines={1} style={{ color: t.onSurface, fontSize: 13, fontWeight: "600" }}>{l.user_email}</Text> },
+                { chiave: "azione", titolo: "Azione", larghezza: 150, render: (l) => (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Feather name={(AZIONE_ICON[l.azione] || "activity") as any} size={14} color={t.brand} />
+                    <Text style={{ color: t.onSurface, fontSize: 13, textTransform: "capitalize" }}>{l.azione}</Text>
+                  </View>
+                ) },
+                { chiave: "entita", titolo: "Elemento", larghezza: 110, render: (l) => <Text style={{ color: t.onSurfaceSecondary, fontSize: 13, textTransform: "capitalize" }}>{l.entita}</Text> },
+                { chiave: "dettagli", titolo: "Dettagli", flex: 2, render: (l) => <Text numberOfLines={2} style={{ color: t.onSurfaceSecondary, fontSize: 13 }}>{l.dettagli || "—"}</Text> },
+              ]}
+            />
+          </Leggibile>
+        ) : null}
+        {!wide && logs.length === 0 ? <Text style={{ color: t.onSurfaceTertiary, fontStyle: "italic", textAlign: "center", marginTop: SPACING.xl }}>Nessuna attività registrata</Text> : null}
+        {!wide && logs.map((l) => (
           <View key={l.id} style={[s.row, { backgroundColor: t.surface }, SHADOW.card]}>
             <View style={[s.iconWrap, { backgroundColor: t.brandTertiary }]}>
               <Feather name={(AZIONE_ICON[l.azione] || "activity") as any} size={16} color={t.brand} />

@@ -7,11 +7,13 @@ import { useRouter, useNavigation, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { useAuth } from "@/src/AuthContext";
 import { api } from "@/src/api";
-import { SPACING, RADIUS, SHADOW } from "@/src/theme";
+import { SPACING, RADIUS, SHADOW, FONT } from "@/src/theme";
 import Header from "@/src/components/Header";
 import SwipeBackScreen from "@/src/components/SwipeBackScreen";
 import PasswordFieldLabel from "@/src/components/PasswordFieldLabel";
 import { validatePassword } from "@/src/utils/passwordPolicy";
+import { useIsWide } from "@/src/web/useIsWide";
+import Leggibile from "@/src/web/Leggibile";
 
 const initials = (name?: string) => {
   if (!name) return "A";
@@ -35,6 +37,7 @@ export default function Profilo() {
   const { user, logout, refresh } = useAuth();
   const router = useRouter();
   const navigation = useNavigation();
+  const wide = useIsWide();
   // `?piano=1` (da "Intestazione documenti" e dai pulsanti di esportazione) apre subito la schermata dei piani.
   const params = useLocalSearchParams<{ piano?: string }>();
 
@@ -126,15 +129,28 @@ export default function Profilo() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header
+      {!wide && <Header
         variant="hero"
         title={user?.nome ? `${user.nome} ${user.cognome || ""}`.trim() : user?.email || "Profilo"}
         subtitle={user?.studio || user?.ruolo || "Avvocato"}
         avatarInitials={initials(user?.nome)}
         onBack={() => router.back()}
         backTestID="back-btn"
-      />
-      <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+      />}
+      <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+        <Leggibile max={720}>
+        {wide ? (
+          <View testID="profilo-scheda" style={{ flexDirection: "row", alignItems: "center", gap: 18, padding: 22, marginBottom: SPACING.lg, borderRadius: RADIUS.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: t.brand, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: t.gold }}>
+              <Text style={{ color: t.onBrand, fontFamily: FONT.serif, fontSize: 24 }}>{initials(user?.nome)}</Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 24 }}>{user?.nome ? `${user.nome} ${user.cognome || ""}`.trim() : user?.email || "Profilo"}</Text>
+              <Text numberOfLines={1} style={{ color: t.onSurfaceSecondary, fontSize: 13.5, marginTop: 3 }}>{user?.studio || user?.ruolo || "Avvocato"}</Text>
+              {user?.email ? <Text numberOfLines={1} style={{ color: t.onSurfaceTertiary, fontSize: 12.5, marginTop: 2 }}>{user.email}</Text> : null}
+            </View>
+          </View>
+        ) : null}
         <Text testID="profilo-nome" style={{ height: 0, width: 0, opacity: 0 }}>{user?.nome ? `${user.nome} ${user.cognome || ""}`.trim() : user?.email}</Text>
 
         <Pressable testID="profilo-piano" accessibilityRole="button" onPress={() => setShowPiano(true)} style={[s.item, { backgroundColor: t.surface }, SHADOW.card]}>
@@ -162,19 +178,21 @@ export default function Profilo() {
           <View style={[s.itemIcon, { backgroundColor: t.mode === "dark" ? t.surface : "#FEE2E2" }]}><Feather name="log-out" size={16} color={t.error} /></View>
           <Text style={{ flex: 1, color: t.error, fontSize: 14, fontWeight: "700" }}>Esci</Text>
         </Pressable>
+        </Leggibile>
       </ScrollView>
 
       {showEditProfile ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEditProfile(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEditProfile(false)} finestra={{ larghezza: 760, altezza: 640 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Modifica profilo" onBack={() => setShowEditProfile(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">
+              <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
               {([
                 ["nome", "Nome"], ["cognome", "Cognome"], ["studio", "Studio legale"],
                 ["studio_indirizzo", "Indirizzo studio"], ["studio_cf", "Codice fiscale"],
                 ["ordine_avvocati", "Ordine degli avvocati di"], ["studio_assicurazione", "Assicurazione professionale"],
               ] as const).map(([k, label]) => (
-                <View key={k} style={{ marginBottom: SPACING.md }}>
+                <View key={k} style={{ marginBottom: SPACING.md, ...(wide ? { width: k === "studio" || k === "studio_indirizzo" ? "100%" : "48.5%" } : null) }}>
                   <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{label}</Text>
                   <TextInput
                     testID={`edit-profile-${k}`}
@@ -186,6 +204,7 @@ export default function Profilo() {
                   />
                 </View>
               ))}
+              </View>
               <Pressable testID="save-profile-btn" accessibilityRole="button" onPress={salvaProfilo} disabled={savingProfile} style={{ marginTop: SPACING.md, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", opacity: savingProfile ? 0.6 : 1 }}>
                 <Text style={{ color: t.onBrand, fontWeight: "700" }}>{savingProfile ? "Salvataggio..." : "Salva profilo"}</Text>
               </Pressable>
@@ -195,7 +214,7 @@ export default function Profilo() {
       ) : null}
 
       {showChangePw ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowChangePw(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowChangePw(false)} finestra={{ larghezza: 520, altezza: 520 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Cambia password" onBack={() => setShowChangePw(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">
@@ -237,7 +256,7 @@ export default function Profilo() {
       ) : null}
 
       {showPiano ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowPiano(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowPiano(false)} finestra={{ larghezza: 640, altezza: 620 }}>
           <Header variant="hero" title="Cambia piano" onBack={() => setShowPiano(false)} />
           <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
             {user?.piano_programmato ? (
