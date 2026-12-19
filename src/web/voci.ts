@@ -5,7 +5,6 @@ export type VoceMenu = {
   etichetta: string;
   icona: string;
   href: Href;
-  badge?: "pratiche" | "scadenze";
   /** Separatore prima della voce */
   separatore?: boolean;
 };
@@ -14,9 +13,9 @@ const adesso = () => String(Date.now());
 
 export const VOCI_MENU: VoceMenu[] = [
   { chiave: "dashboard", etichetta: "Dashboard", icona: "grid", href: "/(app)/dashboard" },
-  { chiave: "pratiche", etichetta: "Pratiche", icona: "folder", badge: "pratiche", href: { pathname: "/(app)/archivio", params: { tab: "pratiche", _t: adesso() } } },
+  { chiave: "pratiche", etichetta: "Pratiche", icona: "folder", href: { pathname: "/(app)/archivio", params: { tab: "pratiche", _t: adesso() } } },
   { chiave: "clienti", etichetta: "Clienti", icona: "users", href: "/(app)/clienti" },
-  { chiave: "calendario", etichetta: "Calendario", icona: "calendar", badge: "scadenze", href: { pathname: "/(app)/calendario", params: { view: "Mese", _t: adesso() } } },
+  { chiave: "calendario", etichetta: "Calendario", icona: "calendar", href: { pathname: "/(app)/calendario", params: { view: "Mese", _t: adesso() } } },
   { chiave: "calcolatori", etichetta: "Calcolatori", icona: "percent", href: { pathname: "/(app)/calcolatori", params: { _t: adesso() } } },
   { chiave: "archivio", etichetta: "Archivio", icona: "archive", href: { pathname: "/(app)/archivio", params: { tab: "documenti", _t: adesso() } } },
   { chiave: "impostazioni", etichetta: "Impostazioni", icona: "settings", href: "/(app)/impostazioni", separatore: true },

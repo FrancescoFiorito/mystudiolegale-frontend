@@ -13,8 +13,8 @@ const iniziali = (nome?: string, cognome?: string, email?: string) => {
   return ((parti[0]?.[0] || "") + (parti[1]?.[0] || "")).toUpperCase() || "A";
 };
 
-// Menù laterale fisso dei bozzetti: logo, voci con badge, profilo e studio in basso. Con compatto=true mostra solo le icone.
-export default function SidebarNav({ attiva, compatto, badge, onVai }: { attiva: string | null; compatto: boolean; badge: { pratiche?: number; scadenze?: number }; onVai: (chiave: string) => void }) {
+// Menù laterale fisso dei bozzetti: logo, voci, profilo e studio in basso. Con compatto=true mostra solo le icone.
+export default function SidebarNav({ attiva, compatto, onVai }: { attiva: string | null; compatto: boolean; onVai: (chiave: string) => void }) {
   const { t } = useTheme();
   const { user } = useAuth();
   const c = coloriMenu(t);
@@ -36,7 +36,7 @@ export default function SidebarNav({ attiva, compatto, badge, onVai }: { attiva:
         {VOCI_MENU.map((v) => (
           <React.Fragment key={v.chiave}>
             {v.separatore ? <View style={{ height: 1, backgroundColor: c.linea, marginVertical: 8, marginHorizontal: 6 }} /> : null}
-            <VoceNav v={v} on={attiva === v.chiave} n={v.badge ? badge[v.badge] : undefined} compatto={compatto} onVai={onVai} />
+            <VoceNav v={v} on={attiva === v.chiave} compatto={compatto} onVai={onVai} />
           </React.Fragment>
         ))}
       </View>
@@ -56,7 +56,7 @@ export default function SidebarNav({ attiva, compatto, badge, onVai }: { attiva:
   );
 }
 
-function VoceNav({ v, on, n, compatto, onVai }: { v: VoceMenu; on: boolean; n?: number; compatto: boolean; onVai: (chiave: string) => void }) {
+function VoceNav({ v, on, compatto, onVai }: { v: VoceMenu; on: boolean; compatto: boolean; onVai: (chiave: string) => void }) {
   const { t } = useTheme();
   const c = coloriMenu(t);
   return (
@@ -71,11 +71,6 @@ function VoceNav({ v, on, n, compatto, onVai }: { v: VoceMenu; on: boolean; n?: 
       {on ? <View style={{ position: "absolute", left: -10, top: 8, bottom: 8, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: t.gold }} /> : null}
       <Feather name={v.icona as any} size={16} color={on ? "#fff" : c.testo} />
       {!compatto ? <Text style={{ color: on ? "#fff" : c.testo, fontWeight: on ? "600" : "500", fontSize: 13 }}>{v.etichetta}</Text> : null}
-      {!compatto && n ? (
-        <View style={{ marginLeft: "auto", backgroundColor: t.gold, borderRadius: 9, paddingHorizontal: 6, minWidth: 18, alignItems: "center" }}>
-          <Text style={{ color: t.onGold, fontSize: 10.5, fontWeight: "700", lineHeight: 17 }}>{n}</Text>
-        </View>
-      ) : null}
     </Pressable>
   );
 }
