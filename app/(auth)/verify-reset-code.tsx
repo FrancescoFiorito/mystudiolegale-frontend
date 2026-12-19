@@ -8,12 +8,15 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
+import AccessoDiviso from "@/src/web/AccessoDiviso";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function VerifyResetCode() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const params = useLocalSearchParams<{ email?: string }>();
   const email = (params.email || "").trim();
   const [token, setToken] = useState("");
@@ -57,24 +60,8 @@ export default function VerifyResetCode() {
     }
   };
 
-  return (
-    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={s.hero}>
-            <Pressable testID="back-btn" accessibilityRole="button" accessibilityLabel="Indietro" onPress={() => router.back()} style={[s.backBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
-              <Feather name="arrow-left" size={20} color={t.onBrand} />
-            </Pressable>
-            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
-              <Feather name="mail" size={28} color={t.onBrand} />
-            </View>
-            <Text style={[s.title, { color: t.onBrand }]}>Controlla la tua email</Text>
-            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>
-              {email ? `Abbiamo mandato un codice a ${email}` : "Inserisci il codice ricevuto via email"}
-            </Text>
-          </View>
-
-          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+  const corpo = (
+    <>
             <View style={s.codeHeaderRow}>
               <Text style={[s.label, { color: t.onSurfaceSecondary, marginBottom: 0 }]}>Codice di verifica</Text>
               {cooldown > 0 ? (
@@ -108,6 +95,30 @@ export default function VerifyResetCode() {
             <Pressable testID="verify-submit-button" accessibilityRole="button" onPress={submit} disabled={loading} style={[s.btn, { backgroundColor: t.brand, opacity: loading ? 0.6 : 1, marginTop: SPACING.xl }]}>
               <Text style={[s.btnTxt, { color: t.onBrand }]}>{loading ? "Verifica..." : "Verifica codice"}</Text>
             </Pressable>
+    </>
+  );
+
+  if (wide) return <AccessoDiviso titolo="Controlla la tua email" sottotitolo={email ? `Abbiamo mandato un codice a ${email}` : "Inserisci il codice ricevuto via email"} onIndietro={() => router.back()} >{corpo}</AccessoDiviso>;
+
+  return (
+    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <View style={s.hero}>
+            <Pressable testID="back-btn" accessibilityRole="button" accessibilityLabel="Indietro" onPress={() => router.back()} style={[s.backBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
+              <Feather name="arrow-left" size={20} color={t.onBrand} />
+            </Pressable>
+            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
+              <Feather name="mail" size={28} color={t.onBrand} />
+            </View>
+            <Text style={[s.title, { color: t.onBrand }]}>Controlla la tua email</Text>
+            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>
+              {email ? `Abbiamo mandato un codice a ${email}` : "Inserisci il codice ricevuto via email"}
+            </Text>
+          </View>
+
+          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+            {corpo}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -8,6 +8,7 @@ Screenshot delle quattro fasi (`faseN-*.png`), con dati di fantasia, a 1440×900
 | 2 | Pratiche e Clienti con elenco + dettaglio |
 | 3 | Dashboard a griglia, calendario (mese e settimana) |
 | 4 | Calcolatori (indice a griglia), modelli d'atto a due colonne, Impostazioni, tema scuro |
+| 5 | Pagine di accesso e verifica email (pagina divisa) |
 
 ## Rifare gli screenshot
 

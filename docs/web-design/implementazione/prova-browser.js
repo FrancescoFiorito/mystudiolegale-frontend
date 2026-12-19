@@ -1,7 +1,7 @@
 // Prova nel browser dell'interfaccia web: serve `npx expo start --web --port 8081`
 // in un altro terminale. Le chiamate al backend sono intercettate e risposte con
 // dati di fantasia (nessuna richiesta parte verso la produzione).
-// Uso: node prova-browser.js <prefisso> [percorso ...]   (screenshot 1440x900 e 390x844)
+// Uso: [SENZA_TOKEN=1] [EMAIL_NON_VERIFICATA=1] node prova-browser.js <prefisso> [percorso ...]   (screenshot 1440x900 e 390x844)
 const { chromium } = require("playwright");
 const path = require("path");
 
@@ -35,7 +35,7 @@ const scadenze = [
 function risposta(url) {
   const u = new URL(url);
   const p = u.pathname.replace(/^\/api/, "");
-  if (p === "/auth/me") return utente;
+  if (p === "/auth/me") return process.env.EMAIL_NON_VERIFICATA ? { ...utente, email_verified: false } : utente;
   if (p === "/dashboard") return { pratiche_aperte: 24, pratiche_chiuse: 118, scadenze_oggi: 1, scadenze_settimana: 7 };
   if (p === "/audit-log") return log;
   if (p === "/scadenze") return scadenze;
@@ -55,7 +55,8 @@ async function main() {
   const out = path.join(__dirname);
   for (const [nome, vw, tema] of [["1440", { width: 1440, height: 900 }, "light"], ["390", { width: 390, height: 844 }, "light"], ["1440-scuro", { width: 1440, height: 900 }, "dark"]]) {
     const ctx = await browser.newContext({ viewport: vw, deviceScaleFactor: 1, colorScheme: tema });
-    await ctx.addInitScript(() => { localStorage.setItem("secure:mystudiolegale_token", JSON.stringify("token-finto")); });
+    // SENZA_TOKEN=1: utente non collegato (pagine di accesso); EMAIL_NON_VERIFICATA=1: pagina di verifica email.
+    if (!process.env.SENZA_TOKEN) await ctx.addInitScript(() => { localStorage.setItem("secure:mystudiolegale_token", JSON.stringify("token-finto")); });
     await ctx.route(/\/api\//, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(risposta(r.request().url())) }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.log("pageerror", nome, e.message));

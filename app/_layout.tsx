@@ -48,9 +48,10 @@ function CornicePerWeb({ children }: { children: React.ReactNode }) {
   const segments = useSegments();
   if (Platform.OS !== "web") return <>{children}</>;
   // Layout desktop (>= 1024 px): dentro l'app (gruppo "(app)") nessuna cornice,
-  // la schermata occupa tutta la finestra. Accesso e verifica email restano
-  // nella cornice stretta, centrata.
-  if (wide && segments[0] === "(app)") return <View style={{ flex: 1, backgroundColor: t.surface }}>{children}</View>;
+  // la schermata occupa tutta la finestra. Anche accesso e verifica email
+  // (pagina divisa, vedi AccessoDiviso) non hanno cornice.
+  const s0 = segments[0] as string | undefined;
+  if (wide && (s0 === "(app)" || s0 === "(auth)" || s0 === "verify-email")) return <View style={{ flex: 1, backgroundColor: t.surface }}>{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
       <View style={{ flex: 1, width: "100%", maxWidth: LARGHEZZA_MAX_WEB, alignSelf: "center", backgroundColor: t.surface, overflow: "hidden" }}>

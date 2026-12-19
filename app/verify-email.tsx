@@ -8,12 +8,15 @@ import { useTheme } from "@/src/ThemeContext";
 import { useAuth } from "@/src/AuthContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
+import AccessoDiviso from "@/src/web/AccessoDiviso";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function VerifyEmail() {
   const { t } = useTheme();
   const { user, refresh, logout } = useAuth();
+  const wide = useIsWide();
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -55,21 +58,8 @@ export default function VerifyEmail() {
     }
   };
 
-  return (
-    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={s.hero}>
-            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
-              <Feather name="mail" size={28} color={t.onBrand} />
-            </View>
-            <Text style={[s.title, { color: t.onBrand }]}>Verifica la tua email</Text>
-            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>
-              {user?.email ? `Abbiamo mandato un codice a ${user.email}` : "Inserisci il codice ricevuto via email"}
-            </Text>
-          </View>
-
-          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+  const corpo = (
+    <>
             <View style={s.codeHeaderRow}>
               <Text style={[s.label, { color: t.onSurfaceSecondary, marginBottom: 0 }]}>Codice di verifica</Text>
               {cooldown > 0 ? (
@@ -107,6 +97,27 @@ export default function VerifyEmail() {
             <Pressable testID="verify-email-logout" accessibilityRole="button" onPress={logout} style={s.linkBtn}>
               <Text style={{ color: t.onSurfaceSecondary, textAlign: "center" }}>Non sei tu? <Text style={{ color: t.brand, fontWeight: "700" }}>Esci</Text></Text>
             </Pressable>
+    </>
+  );
+
+  if (wide) return <AccessoDiviso titolo="Verifica la tua email" sottotitolo={user?.email ? `Abbiamo mandato un codice a ${user.email}` : "Inserisci il codice ricevuto via email"} >{corpo}</AccessoDiviso>;
+
+  return (
+    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <View style={s.hero}>
+            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
+              <Feather name="mail" size={28} color={t.onBrand} />
+            </View>
+            <Text style={[s.title, { color: t.onBrand }]}>Verifica la tua email</Text>
+            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>
+              {user?.email ? `Abbiamo mandato un codice a ${user.email}` : "Inserisci il codice ricevuto via email"}
+            </Text>
+          </View>
+
+          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+            {corpo}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

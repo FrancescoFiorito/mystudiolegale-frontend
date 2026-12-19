@@ -7,10 +7,13 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
+import AccessoDiviso from "@/src/web/AccessoDiviso";
 
 export default function ForgotPassword() {
   const { t } = useTheme();
   const router = useRouter();
+  const wide = useIsWide();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
@@ -29,22 +32,8 @@ export default function ForgotPassword() {
     }
   };
 
-  return (
-    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={s.hero}>
-            <Pressable testID="back-btn" accessibilityRole="button" accessibilityLabel="Indietro" onPress={() => router.back()} style={[s.backBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
-              <Feather name="arrow-left" size={20} color={t.onBrand} />
-            </Pressable>
-            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
-              <Feather name="key" size={28} color={t.onBrand} />
-            </View>
-            <Text style={[s.title, { color: t.onBrand }]}>Password dimenticata</Text>
-            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>Ti mandiamo un codice via email</Text>
-          </View>
-
-          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+  const corpo = (
+    <>
             <Text style={[s.cardTitle, { color: t.onSurface }]}>Inserisci la tua email</Text>
             <View style={[s.inputWrap, { backgroundColor: t.surfaceSecondary, borderColor: t.border }]}>
               <Feather name="mail" size={17} color={t.onSurfaceTertiary} />
@@ -64,6 +53,28 @@ export default function ForgotPassword() {
             <Pressable testID="forgot-submit-button" accessibilityRole="button" onPress={submit} disabled={loading} style={[s.btn, { backgroundColor: t.brand, opacity: loading ? 0.6 : 1, marginTop: SPACING.xl }]}>
               <Text style={[s.btnTxt, { color: t.onBrand }]}>{loading ? "Invio..." : "Invia codice"}</Text>
             </Pressable>
+    </>
+  );
+
+  if (wide) return <AccessoDiviso titolo="Password dimenticata" sottotitolo="Ti mandiamo un codice via email" onIndietro={() => router.back()} >{corpo}</AccessoDiviso>;
+
+  return (
+    <SafeAreaView style={[s.wrap, { backgroundColor: t.brand }]} edges={["top"]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <View style={s.hero}>
+            <Pressable testID="back-btn" accessibilityRole="button" accessibilityLabel="Indietro" onPress={() => router.back()} style={[s.backBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
+              <Feather name="arrow-left" size={20} color={t.onBrand} />
+            </Pressable>
+            <View style={[s.logoBox, { backgroundColor: "rgba(255,255,255,0.16)" }]}>
+              <Feather name="key" size={28} color={t.onBrand} />
+            </View>
+            <Text style={[s.title, { color: t.onBrand }]}>Password dimenticata</Text>
+            <Text style={[s.subtitle, { color: t.onBrand, opacity: 0.8 }]}>Ti mandiamo un codice via email</Text>
+          </View>
+
+          <View style={[s.card, { backgroundColor: t.surface }, SHADOW.floating]}>
+            {corpo}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
