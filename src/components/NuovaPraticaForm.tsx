@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, Pressable } from "react-
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
 import { SPACING, RADIUS } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
 import { nomeCliente, inizialiCliente } from "@/src/utils/cliente";
 
 // Corpo del form "Nuova Pratica", condiviso fra le due schermate che possono
@@ -22,6 +23,7 @@ type Props = {
 
 export default function NuovaPraticaForm({ form, setForm, clienti, clienteQ, setClienteQ, saving, onSubmit, onNuovoCliente }: Props) {
   const { t } = useTheme();
+  const wide = useIsWide();
 
   const clientiFiltrati = React.useMemo(() => {
     if (!clienteQ.trim()) return [];
@@ -31,8 +33,9 @@ export default function NuovaPraticaForm({ form, setForm, clienti, clienteQ, set
 
   return (
     <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">
+      <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
       {["oggetto", "controparte", "tribunale"].map((k) => (
-        <View key={k} style={{ marginBottom: SPACING.md }}>
+        <View key={k} style={{ marginBottom: SPACING.md, ...(wide ? { width: k === "oggetto" ? "100%" : "48.5%" } : null) }}>
           <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{k}</Text>
           <TextInput
             testID={`new-pratica-${k}`}
@@ -44,9 +47,10 @@ export default function NuovaPraticaForm({ form, setForm, clienti, clienteQ, set
           />
         </View>
       ))}
-      <View style={{ marginBottom: SPACING.md }}>
+      <View style={{ marginBottom: SPACING.md, ...(wide ? { width: "48.5%" } : null) }}>
         <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>Valore causa €</Text>
         <TextInput testID="new-pratica-valore" accessibilityLabel="Valore causa €" value={form.valore_causa} onChangeText={(v) => setForm({ ...form, valore_causa: v })} keyboardType="numeric" style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]} />
+      </View>
       </View>
       <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>Cliente</Text>
       {form.cliente_id ? (

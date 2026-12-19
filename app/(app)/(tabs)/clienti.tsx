@@ -124,8 +124,8 @@ export default function Clienti() {
     ]);
   };
 
-  const field = (k: string, l: string, opts: any = {}) => (
-    <View style={{ marginBottom: SPACING.sm }}>
+  const field = (k: string, l: string, opts: any = {}, intera = false) => (
+    <View style={{ marginBottom: SPACING.sm, ...(wide ? { width: intera ? "100%" : "48.5%" } : null) }}>
       <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{l}</Text>
       <TextInput testID={`cliente-${k}`} accessibilityLabel={l} value={form[k]} onChangeText={(v) => setForm({ ...form, [k]: v })} style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]} placeholderTextColor={t.onSurfaceTertiary} {...opts} />
     </View>
@@ -177,7 +177,7 @@ export default function Clienti() {
       )}
 
       {show ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={chiudiNuovoCliente}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={chiudiNuovoCliente} finestra={{ larghezza: 720, altezza: 680 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Nuovo Cliente" onBack={chiudiNuovoCliente} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
@@ -188,10 +188,12 @@ export default function Clienti() {
                   </Pressable>
                 ))}
               </View>
-              {form.tipo === "persona" ? (<>{field("nome", "Nome*")}{field("cognome", "Cognome*")}{field("codice_fiscale", "Codice Fiscale")}</>) : (<>{field("ragione_sociale", "Ragione Sociale*")}{field("partita_iva", "Partita IVA")}{field("codice_fiscale", "Codice Fiscale")}</>)}
+              <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
+              {form.tipo === "persona" ? (<>{field("nome", "Nome*")}{field("cognome", "Cognome*")}{field("codice_fiscale", "Codice Fiscale", {}, true)}</>) : (<>{field("ragione_sociale", "Ragione Sociale*", {}, true)}{field("partita_iva", "Partita IVA")}{field("codice_fiscale", "Codice Fiscale")}</>)}
               {field("email", "Email", { autoCapitalize: "none", keyboardType: "email-address" })}
               {field("telefono", "Telefono", { keyboardType: "phone-pad" })}
               {field("pec", "PEC", { autoCapitalize: "none" })}
+              </View>
               <Pressable testID="submit-cliente" accessibilityRole="button" onPress={create} disabled={saving} style={{ marginTop: SPACING.md, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", opacity: saving ? 0.6 : 1 }}>
                 <Text style={{ color: t.onBrand, fontWeight: "700" }}>{saving ? "Salvataggio..." : "Salva cliente"}</Text>
               </Pressable>

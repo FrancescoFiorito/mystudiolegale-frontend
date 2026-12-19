@@ -6,6 +6,7 @@ import { SafeAreaView, SafeAreaViewProps } from "react-native-safe-area-context"
 import { useRouter } from "expo-router";
 import { useTheme } from "@/src/ThemeContext";
 import { useIsWide } from "@/src/web/useIsWide";
+import Portale from "@/src/web/Portale";
 
 // Avvolge una schermata con la gesture "scorri da sinistra verso destra per
 // tornare indietro". A differenza di una semplice PanGestureHandler che
@@ -93,9 +94,11 @@ export default function SwipeBackScreen({ onDismiss, disabled, finestra, ...prop
   if (finestra && onDismiss && wide) {
     const opz = typeof finestra === "object" ? finestra : {};
     return (
-      <FinestraDialogo onChiudi={onDismiss} larghezza={Math.min(opz.larghezza ?? 760, width - 64)} altezza={Math.min(opz.altezza ?? 760, height - 64)} style={props.style}>
-        {props.children}
-      </FinestraDialogo>
+      <Portale>
+        <FinestraDialogo onChiudi={onDismiss} larghezza={Math.min(opz.larghezza ?? 760, width - 64)} altezza={Math.min(opz.altezza ?? 760, height - 64)} style={props.style}>
+          {props.children}
+        </FinestraDialogo>
+      </Portale>
     );
   }
 
@@ -120,7 +123,7 @@ function FinestraDialogo({ onChiudi, larghezza, altezza, style, children }: { on
   return (
     <View testID="finestra-dialogo" style={{ position: "fixed" as any, top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, alignItems: "center", justifyContent: "center" }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Chiudi la finestra" onPress={onChiudi} style={[StyleSheet.absoluteFillObject, { backgroundColor: "rgba(11,18,32,0.55)", cursor: "default" } as any]} />
-      <View style={[{ width: larghezza, height: altezza, borderRadius: 14, overflow: "hidden", backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, shadowColor: "#0B1220", shadowOpacity: 0.3, shadowRadius: 40, shadowOffset: { width: 0, height: 16 } }, style]}>
+      <View style={[{ width: larghezza, maxHeight: altezza, borderRadius: 14, overflow: "hidden", backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, shadowColor: "#0B1220", shadowOpacity: 0.3, shadowRadius: 40, shadowOffset: { width: 0, height: 16 } }, style]}>
         {children}
       </View>
     </View>

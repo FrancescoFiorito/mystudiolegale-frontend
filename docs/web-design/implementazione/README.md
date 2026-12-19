@@ -10,6 +10,7 @@ Screenshot delle quattro fasi (`faseN-*.png`), con dati di fantasia, a 1440×900
 | 4 | Calcolatori (indice a griglia), modelli d'atto a due colonne, Impostazioni, tema scuro |
 | 5 | Pagine di accesso e verifica email (pagina divisa) |
 | 5b | Profilo, intestazione, team, registro attività, notifiche (+ finestre di dialogo) |
+| 5c | Moduli di pratica, cliente, evento e note come finestra di dialogo centrata |
 
 ## Rifare gli screenshot
 
