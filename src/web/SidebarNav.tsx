@@ -6,7 +6,6 @@ import { useAuth } from "@/src/AuthContext";
 import { FONT } from "@/src/theme";
 import { coloriMenu, LARGHEZZA_MENU, LARGHEZZA_MENU_COMPATTO } from "./tokens";
 import { VOCI_MENU, type VoceMenu } from "./voci";
-import { useHoverRitardato } from "./useHoverRitardato";
 
 const iniziali = (nome?: string, cognome?: string, email?: string) => {
   const base = [nome, cognome].filter(Boolean).join(" ").trim() || email || "A";
@@ -14,8 +13,7 @@ const iniziali = (nome?: string, cognome?: string, email?: string) => {
   return ((parti[0]?.[0] || "") + (parti[1]?.[0] || "")).toUpperCase() || "A";
 };
 
-// Menù laterale fisso dei bozzetti: logo, voci con badge (la scorciatoia
-// "G + lettera" compare solo tenendo il mouse fermo sulla voce), profilo e studio in basso. Con compatto=true mostra solo le icone.
+// Menù laterale fisso dei bozzetti: logo, voci con badge, profilo e studio in basso. Con compatto=true mostra solo le icone.
 export default function SidebarNav({ attiva, compatto, badge, onVai }: { attiva: string | null; compatto: boolean; badge: { pratiche?: number; scadenze?: number }; onVai: (chiave: string) => void }) {
   const { t } = useTheme();
   const { user } = useAuth();
@@ -61,7 +59,6 @@ export default function SidebarNav({ attiva, compatto, badge, onVai }: { attiva:
 function VoceNav({ v, on, n, compatto, onVai }: { v: VoceMenu; on: boolean; n?: number; compatto: boolean; onVai: (chiave: string) => void }) {
   const { t } = useTheme();
   const c = coloriMenu(t);
-  const hover = useHoverRitardato();
   return (
     <Pressable
       testID={`menu-${v.chiave}`}
@@ -69,18 +66,12 @@ function VoceNav({ v, on, n, compatto, onVai }: { v: VoceMenu; on: boolean; n?: 
       accessibilityLabel={v.etichetta}
       accessibilityState={{ selected: on }}
       onPress={() => onVai(v.chiave)}
-      onHoverIn={hover.onHoverIn}
-      onHoverOut={hover.onHoverOut}
       style={({ hovered }: any) => ({ flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9, paddingHorizontal: 11, borderRadius: 8, backgroundColor: on ? c.attivo : hovered ? "rgba(255,255,255,0.05)" : "transparent", justifyContent: compatto ? "center" : "flex-start" })}
     >
       {on ? <View style={{ position: "absolute", left: -10, top: 8, bottom: 8, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: t.gold }} /> : null}
       <Feather name={v.icona as any} size={16} color={on ? "#fff" : c.testo} />
       {!compatto ? <Text style={{ color: on ? "#fff" : c.testo, fontWeight: on ? "600" : "500", fontSize: 13 }}>{v.etichetta}</Text> : null}
-      {!compatto && hover.visibile && v.tasto ? (
-        <View style={{ marginLeft: "auto", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 4, paddingHorizontal: 5 }}>
-          <Text style={{ color: c.attenuato, fontSize: 10.5, lineHeight: 16 }}>G {v.tasto}</Text>
-        </View>
-      ) : !compatto && n ? (
+      {!compatto && n ? (
         <View style={{ marginLeft: "auto", backgroundColor: t.gold, borderRadius: 9, paddingHorizontal: 6, minWidth: 18, alignItems: "center" }}>
           <Text style={{ color: t.onGold, fontSize: 10.5, fontWeight: "700", lineHeight: 17 }}>{n}</Text>
         </View>

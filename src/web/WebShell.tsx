@@ -8,14 +8,7 @@ import { useIsWide, useMenuCompatto } from "./useIsWide";
 import { VOCI_MENU, voceAttiva, titoloPagina } from "./voci";
 import SidebarNav from "./SidebarNav";
 import TopBar, { AzionePrimaria } from "./TopBar";
-import RicercaGlobale, { type RicercaGlobaleRef } from "./RicercaGlobale";
-
-function staScrivendo(e: KeyboardEvent): boolean {
-  const el = e.target as HTMLElement | null;
-  if (!el) return false;
-  const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
-}
+import RicercaGlobale from "./RicercaGlobale";
 
 // Guscio del layout desktop (solo web, larghezza >= 1024 px): menù laterale
 // fisso + intestazione con ricerca globale al posto della tab bar. Sul nativo
@@ -33,7 +26,6 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ tab?: string; view?: string }>();
-  const ricerca = React.useRef<RicercaGlobaleRef>(null);
   const [badge, setBadge] = React.useState<{ pratiche?: number; scadenze?: number }>({});
 
   React.useEffect(() => {
@@ -57,33 +49,6 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
   const nuovaPratica = React.useCallback(() => router.push({ pathname: "/(app)/dashboard", params: { nuova: "1", _t: String(Date.now()) } }), [router]);
   const nuovoCliente = React.useCallback(() => router.push({ pathname: "/(app)/clienti", params: { autoNew: "1", _t: String(Date.now()) } }), [router]);
 
-  // Scorciatoie da tastiera: Ctrl/Cmd+K ricerca, "G" poi lettera per navigare,
-  // N / C per nuova pratica / nuovo cliente. Ignorate mentre si scrive in un campo.
-  React.useEffect(() => {
-    if (!wide) return;
-    let attesaG = 0;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        ricerca.current?.focus();
-        return;
-      }
-      if (e.ctrlKey || e.metaKey || e.altKey || staScrivendo(e)) return;
-      const k = e.key.toLowerCase();
-      if (attesaG && Date.now() - attesaG < 1500) {
-        attesaG = 0;
-        const v = VOCI_MENU.find((x) => x.tasto?.toLowerCase() === k);
-        if (v) { e.preventDefault(); vai(v.chiave); }
-        return;
-      }
-      if (k === "g") { attesaG = Date.now(); return; }
-      if (k === "n") { e.preventDefault(); nuovaPratica(); }
-      else if (k === "c") { e.preventDefault(); nuovoCliente(); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [wide, vai, nuovaPratica, nuovoCliente]);
-
   if (!wide) return <>{children}</>;
 
   const attiva = voceAttiva(pathname, params);
@@ -95,7 +60,7 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: t.surfaceSecondary }}>
       <SidebarNav attiva={attiva} compatto={compatto} badge={badge} onVai={vai} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale ref={ricerca} />} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
+        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale />} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
         <View style={{ flex: 1, minHeight: 0 }}>{children}</View>
       </View>
     </View>
