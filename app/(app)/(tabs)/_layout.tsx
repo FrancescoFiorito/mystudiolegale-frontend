@@ -2,6 +2,7 @@ import { withLayoutContext } from "expo-router";
 import { createMaterialTopTabNavigator, MaterialTopTabNavigationOptions, MaterialTopTabNavigationEventMap } from "@react-navigation/material-top-tabs";
 import type { ParamListBase, TabNavigationState } from "@react-navigation/native";
 import AnimatedTabBar from "@/src/AnimatedTabBar";
+import { useIsWide } from "@/src/web/useIsWide";
 
 // Solo le 3 schermate raggiungibili dalla barra in basso. Tutto il resto
 // (Profilo, Impostazioni, Team, dettaglio pratica/cliente, ecc.) vive fuori
@@ -37,10 +38,13 @@ const MaterialTopTabs = withLayoutContext<
 >(Navigator);
 
 export default function TabsLayout() {
+  // Layout desktop (web >= 1024 px): la navigazione e' nel menù laterale, quindi
+  // niente barra in basso e niente swipe fra le tab. Sul nativo `wide` e' sempre false.
+  const wide = useIsWide();
   return (
     <MaterialTopTabs
-      tabBar={(props) => <AnimatedTabBar {...props} />}
-      screenOptions={{ swipeEnabled: true, animationEnabled: false }}
+      tabBar={(props) => (wide ? null : <AnimatedTabBar {...props} />)}
+      screenOptions={{ swipeEnabled: !wide, animationEnabled: false }}
     >
       <MaterialTopTabs.Screen
         name="dashboard"

@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { usePushNotifications } from "@/src/hooks/use-push-notifications";
+import WebShell from "@/src/web/WebShell";
 
 // Stack "vero" (native-stack) che contiene il gruppo (tabs) come radice, con
 // sopra tutte le schermate raggiunte "in profondita'" (Team, Registro
@@ -18,6 +19,7 @@ export default function AppLayout() {
   usePushNotifications();
 
   return (
+    <WebShell>
     <Stack screenOptions={{ headerShown: false, gestureEnabled: true }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="calcolatori" />
@@ -31,5 +33,6 @@ export default function AppLayout() {
       <Stack.Screen name="pratica/[id]" />
       <Stack.Screen name="cliente/[id]" />
     </Stack>
+    </WebShell>
   );
 }
