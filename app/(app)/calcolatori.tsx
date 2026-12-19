@@ -6115,7 +6115,9 @@ export default function Calcolatori() {
     v.tipo === "link" ? `${v.nome}, ${categoriaTitolo}, apre una pagina esterna` : `${v.nome}, ${categoriaTitolo}`;
   // Web >= 1024 px: elenchi a griglia di schede (3 colonne) invece che a colonna singola.
   const griglia: any = wide ? { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "stretch" } : undefined;
-  const cardW: any = wide ? { flexBasis: "31%", flexGrow: 1, minWidth: 280, marginBottom: 0 } : null;
+  // Larghezza fissa a un terzo (meno gli spazi): anche l'ultima riga, se ha
+  // meno schede, le mostra della stessa misura delle altre invece di allargarle.
+  const cardW: any = wide ? { width: "calc((100% - 24px) / 3)", flexGrow: 0, flexShrink: 0, marginBottom: 0 } : null;
   const ricercaAttiva = ricercaCalc.trim().length > 0;
   const risultatiRicerca = ricercaAttiva
     ? cercaVociCalcolatori(CATEGORIE_CALC.map((c) => ({ id: c.id, titolo: c.titolo, voci: vociCategoria(c.id) })), ricercaCalc, sottotitoloVoce)
