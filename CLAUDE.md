@@ -22,6 +22,15 @@ App di gestione per studi legali (React Native / Expo, distribuita via TestFligh
    ```
 4. Push, apri una PR verso `main`, mergiala (metodo "merge") — in autonomia, senza chiedere conferma per il merge in sé.
 
+## Applica ogni modifica ovunque serve
+
+Quando l'utente chiede una modifica su una schermata (testo, dato mostrato o nascosto, stile, comportamento), cerca **prima di chiudere** se la stessa cosa compare anche altrove e applicala dappertutto:
+- nelle altre schermate e componenti dell'app;
+- in tutte e due le versioni: iPhone e web (layout largo, file in `src/web/`, `.web.tsx`, rami `useIsWide`);
+- nel backend, se il dato o la regola arriva da lì (testi generati, PDF, email, export).
+
+Usa `grep` sul nome del campo, del testo o del componente. Nel resoconto finale elenca dove hai applicato la modifica, oppure scrivi che non compariva altrove. Esempio: il codice interno della pratica, tolto dall'app, era ricomparso nella dashboard web.
+
 ## Dopo ogni modifica
 
 Riporta sempre con questo formato esatto (anche se coinvolge un solo repo tra i due):
