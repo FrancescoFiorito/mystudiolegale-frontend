@@ -13,6 +13,7 @@ import { useLocalSearchParams, useRouter, useNavigation } from "expo-router";
 import { SPACING, RADIUS } from "@/src/theme";
 import Header from "@/src/components/Header";
 import { useIsWide } from "@/src/web/useIsWide";
+import { CONTENITORE_DUE_COLONNE, RADICE_ATTO, RISULTATO_WEB, useStileCalcoloDue } from "@/src/web/calcoloDueColonne";
 import PromemoriaInput from "@/src/components/PromemoriaInput";
 import PraticaPicker from "@/src/components/PraticaPicker";
 import OrarioInput from "@/src/components/OrarioInput";
@@ -4698,9 +4699,13 @@ function datiInseritiGenerici(campi: CampoGenerico[], form: Record<string, any>)
 const righeDettaglio = (dett: any[] | undefined, tasso: (d: any) => string, importo: (d: any) => number): [string, string][] =>
   (dett || []).map((d: any) => [`${isoToDataIt(d.dal)} → ${isoToDataIt(d.al)} (${tasso(d)})`, formatEuro(importo(d))]);
 
+// Calcolatori che sono componenti a se' (nessun riquadro risultato): restano a colonna singola.
+const CALC_SENZA_RISULTATO: string[] = ["calcolatrice-online", "tariffe-forensi-2004", "impronta-hash", "rimborso-aci"];
+
 export default function Calcolatori() {
   const { t } = useTheme();
   const wide = useIsWide();
+  useStileCalcoloDue(t, wide);
   const { user } = useAuth();
   const router = useRouter();
   const navigation = useNavigation();
@@ -5682,7 +5687,7 @@ export default function Calcolatori() {
         <Text style={{ color: t.onBrand, fontWeight: "700" }}>Calcola</Text>
       </Pressable>
       {risScad ? (
-        <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+        <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
           {risScad.error ? <Text style={{ color: t.error }}>{risScad.error}</Text> : (
             <>
               <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>DATA CALCOLATA</Text>
@@ -6023,7 +6028,7 @@ export default function Calcolatori() {
         <Text style={{ color: t.onBrand, fontWeight: "700" }}>Calcola</Text>
       </Pressable>
       {risPar ? (
-        <View style={[st.result, { backgroundColor: t.surfaceSecondary, borderColor: t.border }]}>
+        <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.surfaceSecondary, borderColor: t.border }]}>
           {([
             ...((Array.isArray(risPar.fasi_dettaglio) ? risPar.fasi_dettaglio : []).filter((x: any) => x.attiva).map((x: any) => [x.descrizione, x.importo]) as [string, number][]),
             ["A) Totale compensi per fase", risPar.compensi_fasi],
@@ -6280,7 +6285,9 @@ export default function Calcolatori() {
         <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setAttoAperto(null)}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title={attoCorrente?.titolo || "Atto"} onBack={() => setAttoAperto(null)} />
-            <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+              <View {...(wide ? CONTENITORE_DUE_COLONNE : {})} style={wide ? { width: "100%", maxWidth: 1180, alignSelf: "center" } : undefined}>
+              <View {...(wide ? RADICE_ATTO : {})}>
               <Text style={{ color: t.warning, fontSize: 12, marginBottom: SPACING.md }}>
                 Il documento generato è una bozza: va rivista e personalizzata prima dell&apos;invio.
               </Text>
@@ -6517,9 +6524,25 @@ export default function Calcolatori() {
                 <Text style={{ color: t.onBrand, fontWeight: "700" }}>{attoGenerando ? "Generazione..." : "Genera documento"}</Text>
               </Pressable>
               {attoGenerato ? (
-                <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                   <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>BOZZA GENERATA</Text>
                   <Text style={{ color: t.onBrandSecondary, marginTop: 4 }}>{attoGenerato.titolo}</Text>
+                  {wide && attoAperto ? (
+                    <View testID="atto-anteprima" style={{ marginTop: SPACING.md, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: t.borderStrong, paddingVertical: 28, paddingHorizontal: 34 }}>
+                      <Text accessibilityRole="header" style={{ color: "#1B2430", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 16, fontWeight: "700", textAlign: "center" }}>{attoGenerato.titolo}</Text>
+                      {typeof attoGenerato.testo === "string" && attoGenerato.testo ? (
+                        <Text selectable style={{ color: "#1B2430", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13, lineHeight: 20, marginTop: SPACING.md }}>{attoGenerato.testo}</Text>
+                      ) : (
+                        <View style={{ marginTop: SPACING.md, gap: 6 }}>
+                          {CAMPI_ATTI[attoAperto].filter((c) => c.tipo !== "bool" && (!c.mostraSe || c.mostraSe(attoForm)) && attoForm[c.key]?.trim()).map((c) => (
+                            <Text key={c.key} selectable style={{ color: "#1B2430", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13, lineHeight: 19 }}>
+                              <Text style={{ fontWeight: "700" }}>{c.label}: </Text>{c.opzioni ? (c.opzioni.find((o: any) => o.value === attoForm[c.key])?.label ?? attoForm[c.key]) : attoForm[c.key]}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ) : null}
                   <View style={{ flexDirection: "row", gap: SPACING.sm, marginTop: SPACING.md }}>
                     <Pressable
                       testID="apri-atto-pdf" accessibilityRole="button" accessibilityLabel="Apri l'atto in PDF"
@@ -6543,6 +6566,8 @@ export default function Calcolatori() {
                   ) : null}
                 </View>
               ) : null}
+              </View>
+              </View>
             </ScrollView>
           </KeyboardAvoidingView>
         </SwipeBackScreen>
@@ -6552,7 +6577,8 @@ export default function Calcolatori() {
         <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setCalcAperto(null)}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title={headerTitle} onBack={() => setCalcAperto(null)} />
-            <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+              <View {...(wide && !CALC_SENZA_RISULTATO.includes(calcAperto) ? CONTENITORE_DUE_COLONNE : {})} style={wide ? { width: "100%", maxWidth: CALC_SENZA_RISULTATO.includes(calcAperto) ? 760 : 1180, alignSelf: "center" } : undefined}>
               {calcAperto === "scadenze" ? contenutoScadenze : null}
               {calcAperto === "parcelle" ? contenutoParcelle : null}
               {calcAperto === "calcolatrice-online" ? <CalcolatriceOnline /> : null}
@@ -6587,7 +6613,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoMem ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risMem ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>
                         {risMem.tipo === "189" ? "CONCLUSIONALI EX ART. 189 C.P.C." : risMem.tipo === "275-bis" ? "CONCLUSIONALI EX ART. 275-BIS C.P.C." : "MEMORIE EX ART. 171-TER C.P.C."}
                       </Text>
@@ -6693,7 +6719,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoTassi ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risTassi ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>INTERESSI MATURATI</Text>
                       <Text testID="tassi-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risTassi.interessi)}</Text>
                       <Text style={{ color: t.onBrandSecondary, marginTop: 4, fontSize: 12 }}>Totale (capitale + interessi): {formatEuro(risTassi.totale)}</Text>
@@ -6787,7 +6813,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoCu ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risCu ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>CONTRIBUTO UNIFICATO</Text>
                       <Text testID="cu-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risCu.contributo_unificato)}</Text>
                       {risCu.descrizione ? <Text style={{ color: t.onBrandSecondary, marginTop: 4, fontSize: 12 }}>{risCu.descrizione}</Text> : null}
@@ -6836,7 +6862,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoIstat ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risIstat ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       {istatModalita === "sola_rivalutazione" ? (
                         <>
                           <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>CAPITALE RIVALUTATO</Text>
@@ -6932,7 +6958,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoRivMens ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risRivMens ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>TOTALE ({risRivMens.numero_rate} {risRivMens.numero_rate === 1 ? "rata" : "rate"})</Text>
                       <Text testID="rivmens-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risRivMens.totale)}</Text>
                       <RiepilogoChips color={t.onBrandSecondary} voci={[
@@ -6995,7 +7021,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoCanone ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risCanone ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>NUOVO CANONE</Text>
                       <Text testID="canone-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risCanone.nuovo_canone)}</Text>
                       <RiepilogoChips color={t.onBrandSecondary} voci={[
@@ -7084,7 +7110,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoVari ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risVari ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>TOTALE</Text>
                       <Text testID="vari-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risVari.totale)}</Text>
                       <RiepilogoChips color={t.onBrandSecondary} voci={[
@@ -7158,7 +7184,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoSucc ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risSucc ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>IMPOSTE TOTALI DOVUTE</Text>
                       <Text testID="succ-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risSucc.imposte_totali)}</Text>
                       <View style={{ marginTop: SPACING.sm, gap: 3 }}>
@@ -7252,7 +7278,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{calcolandoCtu ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {risCtu ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       <Text style={{ color: t.onBrandSecondary, fontSize: 12, fontWeight: "700" }}>COMPENSO TOTALE</Text>
                       <Text testID="ctu-result" style={{ color: t.onBrandSecondary, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{formatEuro(risCtu.totale)}</Text>
                       <RiepilogoChips color={t.onBrandSecondary} voci={[
@@ -7428,7 +7454,7 @@ export default function Calcolatori() {
                     <Text style={{ color: t.onBrand, fontWeight: "700" }}>{genCalcolando ? "Calcolo..." : "Calcola"}</Text>
                   </Pressable>
                   {genRisultato ? (
-                    <View style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
+                    <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
                       {CONFIG_GENERICI[calcAperto].risultato(genRisultato, genFormCalcolato).map(([l, v], i) => (
                         <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4, gap: 8 }}>
                           <Text style={{ color: t.onBrandSecondary, fontSize: 12, flex: 1 }}>{l}</Text>
@@ -7500,6 +7526,7 @@ export default function Calcolatori() {
                   ) : null}
                 </View>
               ) : null}
+              </View>
             </ScrollView>
           </KeyboardAvoidingView>
         </SwipeBackScreen>
