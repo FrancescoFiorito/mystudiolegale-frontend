@@ -1,4 +1,6 @@
 import React from "react";
+import Leggibile from "@/src/web/Leggibile";
+import { useIsWide } from "@/src/web/useIsWide";
 import { View, Text, Pressable, TextInput, ActivityIndicator, ScrollView, AccessibilityInfo } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
@@ -28,6 +30,7 @@ const indirizzoUfficio = (u: Ufficio) => [u.indirizzo, [u.cap, u.comune].filter(
 
 export default function RicercaPubblica({ id }: { id: RicercaId }) {
   const { t } = useTheme();
+  const wide = useIsWide();
   const cfg = RICERCHE[id];
   const [testo, setTesto] = React.useState("");
   // Codice catastale del comune scelto tra più candidati (o del comune già individuato).
@@ -169,7 +172,8 @@ export default function RicercaPubblica({ id }: { id: RicercaId }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl }} keyboardShouldPersistTaps="handled">
+      <Leggibile max={820}>
       <TextInput
         testID="ricerca-pubblica-campo"
         accessibilityLabel={cfg.segnaposto}
@@ -217,6 +221,7 @@ export default function RicercaPubblica({ id }: { id: RicercaId }) {
           </>
         ) : null}
       </View>
+      </Leggibile>
     </ScrollView>
   );
 }

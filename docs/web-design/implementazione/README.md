@@ -12,6 +12,7 @@ Screenshot delle quattro fasi (`faseN-*.png`), con dati di fantasia, a 1440×900
 | 5b | Profilo, intestazione, team, registro attività, notifiche (+ finestre di dialogo) |
 | 5c | Moduli di pratica, cliente, evento e note come finestra di dialogo centrata |
 | 5d | Calcolatori a due colonne (dati e risultato), atti-bozza con anteprima affiancata |
+| 5e | Ricerche pubbliche e finestra "Sposta evento" |
 
 ## Rifare gli screenshot
 
