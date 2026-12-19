@@ -8,7 +8,7 @@ import { useIsWide, useMenuCompatto } from "./useIsWide";
 import { VOCI_MENU, voceAttiva, titoloPagina } from "./voci";
 import SidebarNav from "./SidebarNav";
 import TopBar, { AzionePrimaria } from "./TopBar";
-import CommandPalette from "./CommandPalette";
+import RicercaGlobale, { type RicercaGlobaleRef } from "./RicercaGlobale";
 
 function staScrivendo(e: KeyboardEvent): boolean {
   const el = e.target as HTMLElement | null;
@@ -33,7 +33,7 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ tab?: string; view?: string }>();
-  const [paletteAperta, setPaletteAperta] = React.useState(false);
+  const ricerca = React.useRef<RicercaGlobaleRef>(null);
   const [badge, setBadge] = React.useState<{ pratiche?: number; scadenze?: number }>({});
 
   React.useEffect(() => {
@@ -65,7 +65,7 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteAperta((a) => !a);
+        ricerca.current?.focus();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey || staScrivendo(e)) return;
@@ -95,10 +95,9 @@ function WebShellWeb({ children }: { children: React.ReactNode }) {
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: t.surfaceSecondary }}>
       <SidebarNav attiva={attiva} compatto={compatto} badge={badge} onVai={vai} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} onCerca={() => setPaletteAperta(true)} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
+        <TopBar titolo={titoloPagina(pathname)} studio={user?.studio} ricerca={<RicercaGlobale ref={ricerca} />} onNotifiche={() => router.push("/(app)/notifiche")} azione={azione} />
         <View style={{ flex: 1, minHeight: 0 }}>{children}</View>
       </View>
-      <CommandPalette aperta={paletteAperta} onChiudi={() => setPaletteAperta(false)} />
     </View>
   );
 }
