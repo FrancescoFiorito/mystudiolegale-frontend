@@ -415,7 +415,7 @@ export default function Calendario() {
       </Modal>
 
       {showNuovo ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowNuovo(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowNuovo(false)} finestra={{ larghezza: 640, altezza: 820 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Nuovo evento" onBack={() => setShowNuovo(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>

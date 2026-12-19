@@ -10,6 +10,7 @@ import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
 import SwipeBackScreen from "@/src/components/SwipeBackScreen";
+import { useIsWide } from "@/src/web/useIsWide";
 import { nomeCliente, inizialiCliente } from "@/src/utils/cliente";
 import TestataDettaglio from "@/src/web/TestataDettaglio";
 
@@ -18,6 +19,7 @@ const statoColor = (t: any, st: string) => st === "Aperta" ? t.info : st === "Ch
 // Dettaglio di un cliente. Usato dalla schermata `cliente/[id]` (telefono) e,
 // con `embedded`, come pannello di destra della vista Clienti su web >= 1024 px.
 export default function ClienteDettaglio({ id, embedded, onEliminato }: { id: string; embedded?: boolean; onEliminato?: () => void }) {
+  const wide = useIsWide();
   const { t } = useTheme();
   const router = useRouter();
   const [cliente, setCliente] = React.useState<any>(null);
@@ -225,7 +227,7 @@ export default function ClienteDettaglio({ id, embedded, onEliminato }: { id: st
       </ScrollView>
 
       {showEdit ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEdit(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEdit(false)} finestra={{ larghezza: 720, altezza: 700 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Modifica cliente" onBack={() => setShowEdit(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
@@ -236,6 +238,7 @@ export default function ClienteDettaglio({ id, embedded, onEliminato }: { id: st
                   </Pressable>
                 ))}
               </View>
+              <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
               {[
                 ...(editForm.tipo === "azienda"
                   ? [["ragione_sociale", "Ragione Sociale*"], ["partita_iva", "Partita IVA"]]
@@ -248,7 +251,7 @@ export default function ClienteDettaglio({ id, embedded, onEliminato }: { id: st
                 ["citta", "Città"],
                 ["cap", "CAP"],
               ].map(([k, l]) => (
-                <View key={k} style={{ marginBottom: SPACING.sm }}>
+                <View key={k} style={{ marginBottom: SPACING.sm, ...(wide ? { width: k === "ragione_sociale" || k === "indirizzo" ? "100%" : "48.5%" } : null) }}>
                   <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{l}</Text>
                   <TextInput
                     testID={`edit-cliente-${k}`}
@@ -259,6 +262,7 @@ export default function ClienteDettaglio({ id, embedded, onEliminato }: { id: st
                   />
                 </View>
               ))}
+              </View>
               <Pressable testID="submit-edit-cliente" accessibilityRole="button" onPress={salvaModifiche} disabled={saving} style={{ marginTop: SPACING.md, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", opacity: saving ? 0.6 : 1 }}>
                 <Text style={{ color: t.onBrand, fontWeight: "700" }}>{saving ? "Salvataggio..." : "Salva modifiche"}</Text>
               </Pressable>

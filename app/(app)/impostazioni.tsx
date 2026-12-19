@@ -278,7 +278,7 @@ export default function Impostazioni() {
       </ScrollView>
 
       {cancellaStudio ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setCancellaStudio(null)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setCancellaStudio(null)} finestra={{ larghezza: 560, altezza: 680 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Cancella account e studio" onBack={() => setCancellaStudio(null)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">

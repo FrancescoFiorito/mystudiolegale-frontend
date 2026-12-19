@@ -13,6 +13,7 @@ import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
 import SwipeBackScreen from "@/src/components/SwipeBackScreen";
+import { useIsWide } from "@/src/web/useIsWide";
 import { scegliAperturaDocumento } from "@/src/utils/apriDocumentoRemoto";
 import { useApriAtto } from "@/src/utils/apriAtto";
 import { sincronizzaSeConnesso } from "@/src/utils/calendarioDispositivo";
@@ -27,6 +28,7 @@ type Tab = typeof TABS[number];
 // Dettaglio di una pratica. Usato dalla schermata `pratica/[id]` (telefono) e,
 // con `embedded`, come pannello di destra della vista Pratiche su web >= 1024 px.
 export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: string; embedded?: boolean; onEliminata?: () => void }) {
+  const wide = useIsWide();
   const { t } = useTheme();
   const router = useRouter();
   const [pratica, setPratica] = React.useState<any>(null);
@@ -452,12 +454,13 @@ export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: st
       ) : null}
 
       {showEdit ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEdit(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowEdit(false)} finestra={{ larghezza: 720, altezza: 680 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title="Modifica pratica" onBack={() => setShowEdit(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }} keyboardShouldPersistTaps="handled">
+              <View style={wide ? { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" } : undefined}>
               {["oggetto", "controparte", "tribunale"].map((k) => (
-                <View key={k} style={{ marginBottom: SPACING.md }}>
+                <View key={k} style={{ marginBottom: SPACING.md, ...(wide ? { width: k === "oggetto" ? "100%" : "48.5%" } : null) }}>
                   <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>{k}</Text>
                   <TextInput
                     testID={`edit-pratica-${k}`}
@@ -469,9 +472,10 @@ export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: st
                   />
                 </View>
               ))}
-              <View style={{ marginBottom: SPACING.md }}>
+              <View style={{ marginBottom: SPACING.md, ...(wide ? { width: "48.5%" } : null) }}>
                 <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>Valore causa €</Text>
                 <TextInput testID="edit-pratica-valore" accessibilityLabel="Valore causa €" value={editForm.valore_causa} onChangeText={(v) => setEditForm({ ...editForm, valore_causa: v })} keyboardType="numeric" style={[s.input, { backgroundColor: t.surfaceSecondary, color: t.onSurface, borderColor: t.border }]} />
+              </View>
               </View>
               <Text style={[s.lbl, { color: t.onSurfaceSecondary }]}>Cliente</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: SPACING.lg }} contentContainerStyle={{ gap: 8 }}>
@@ -493,7 +497,7 @@ export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: st
       ) : null}
 
       {showAdd ? (
-        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowAdd(false)}>
+        <SwipeBackScreen edges={["top"]} style={{ backgroundColor: t.surface }} onDismiss={() => setShowAdd(false)} finestra={{ larghezza: 640, altezza: 700 }}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
             <Header variant="hero" title={editingNota ? "Modifica nota" : "Aggiungi nota"} onBack={() => setShowAdd(false)} />
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
