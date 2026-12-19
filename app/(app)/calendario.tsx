@@ -392,14 +392,14 @@ export default function Calendario() {
         )}
 
         <Text style={{ paddingHorizontal: SPACING.lg, color: t.onSurfaceTertiary, fontSize: 11, marginTop: SPACING.md }}>
-          Tocca l'icona <Feather name="move" size={11} /> o tieni premuto un evento per spostarlo di data.
+          {"Tocca l'icona "}<Feather name="move" size={11} /> o tieni premuto un evento per spostarlo di data.
         </Text>
       </ScrollView>
 
       <Modal visible={!!moveTarget} transparent animationType="fade" onRequestClose={() => setMoveTarget(null)}>
         <View style={{ flex: 1, backgroundColor: "#00000088", alignItems: "center", justifyContent: "center", padding: SPACING.xl }}>
           <View style={{ width: "100%", maxWidth: wide ? 440 : undefined, backgroundColor: t.surface, borderRadius: RADIUS.lg, padding: SPACING.lg, borderWidth: 1, borderColor: t.border }}>
-            <Text style={{ color: t.onSurface, fontWeight: "800", fontSize: 16, marginBottom: SPACING.md }}>Sposta "{moveTarget?.titolo}"</Text>
+            <Text style={{ color: t.onSurface, fontWeight: "800", fontSize: 16, marginBottom: SPACING.md }}>{`Sposta "${moveTarget?.titolo ?? ""}"`}</Text>
             <Text style={{ fontSize: 11, fontWeight: "600", color: t.onSurfaceTertiary, marginBottom: 4 }}>Nuova data</Text>
             <DataInput testID="sposta-data" value={moveDate} onChange={setMoveDate} />
             <View style={{ flexDirection: "row", gap: 8, marginTop: SPACING.lg }}>

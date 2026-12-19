@@ -520,7 +520,7 @@ export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: st
                 </Pressable>
               </View>
               <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: SPACING.sm }}>
-                Per allegare un file a questa pratica usa la tab "Documenti".
+                {'Per allegare un file a questa pratica usa la tab "Documenti".'}
               </Text>
               <Pressable testID="submit-add" accessibilityRole="button" onPress={submitAdd} disabled={savingAdd} style={{ marginTop: SPACING.xl, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", opacity: savingAdd ? 0.6 : 1 }}>
                 <Text style={{ color: t.onBrand, fontWeight: "700" }}>{savingAdd ? "Salvataggio..." : "Salva"}</Text>

@@ -30,7 +30,7 @@ function RootNav() {
     if (!user && !inAuth) router.replace("/(auth)/login");
     else if (user && !user.email_verified && !inVerify) router.replace("/verify-email");
     else if (user && user.email_verified && (inAuth || inVerify)) router.replace("/(app)/dashboard");
-  }, [user, loading, segments]);
+  }, [user, loading, segments, router]);
 
   if (loading) {
     return <LoadingScreen />;
