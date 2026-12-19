@@ -247,7 +247,7 @@ export default function PraticaDettaglio({ id, embedded, onEliminata }: { id: st
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
       {embedded ? (
         <TestataDettaglio
-          occhiello={pratica.numero ? `Pratica ${pratica.numero}` : "Pratica"}
+          occhiello="Pratica"
           titolo={pratica.oggetto}
           chips={[
             { testo: pratica.stato, colore: statoColor(pratica.stato), onPress: cambiaStato, testID: "cambia-stato-btn" },
