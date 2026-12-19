@@ -11,6 +11,7 @@ import { api } from "@/src/api";
 import { SPACING, RADIUS, SHADOW } from "@/src/theme";
 import Header from "@/src/components/Header";
 import SwipeBackScreen from "@/src/components/SwipeBackScreen";
+import { useIsWide } from "@/src/web/useIsWide";
 import { apriDocumentoRemoto } from "@/src/utils/apriDocumentoRemoto";
 import {
   calendarioDispositivoConnesso,
@@ -23,6 +24,7 @@ import { leggiStatoPush, leggiPreferenzaPush, attivaPush, disattivaPush } from "
 export default function Impostazioni() {
   const { t, mode, setMode } = useTheme();
   const { logout } = useAuth();
+  const wide = useIsWide();
   const router = useRouter();
   const canManageTeam = useHasPerm("manage_team");
   const canViewAudit = useHasPerm("view_audit");
@@ -203,8 +205,11 @@ export default function Impostazioni() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.surfaceSecondary }}>
-      <Header variant="hero" title="Impostazioni" onBack={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+      {!wide && <Header variant="hero" title="Impostazioni" onBack={() => router.back()} />}
+      <ScrollView contentContainerStyle={{ padding: wide ? 26 : SPACING.lg, paddingBottom: SPACING.xxxl + 80 }}>
+        {/* Web >= 1024 px: due colonne di sezioni; sul telefono i due contenitori sono trasparenti (stesso ordine di prima). */}
+        <View style={wide ? { flexDirection: "row", gap: 24, alignItems: "flex-start", maxWidth: 1100 } : undefined}>
+        <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
         <Text style={[s.section, { color: t.onSurfaceSecondary, marginTop: 0 }]}>STUDIO</Text>
         {canManageTeam ? (
           <Item testID="menu-team" icon="user-plus" label="Team & Ruoli" onPress={() => router.push("/(app)/team")} navigates />
@@ -248,7 +253,9 @@ export default function Impostazioni() {
           )}
         />
 
-        <Text style={[s.section, { color: t.onSurfaceSecondary }]}>PRIVACY (GDPR)</Text>
+        </View>
+        <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
+        <Text style={[s.section, { color: t.onSurfaceSecondary, marginTop: wide ? 0 : undefined }]}>PRIVACY (GDPR)</Text>
         <Item icon="file-text" label="Informativa sulla privacy" onPress={() => WebBrowser.openBrowserAsync(`${api.base}/static/privacy.html`)} />
         {canGdprAdmin ? <Item icon="download-cloud" label="Esporta tutti i dati dello studio" onPress={esportaDatiGdpr} /> : null}
         <Item icon="download" label="Esporta i miei dati personali" onPress={esportaDatiPersonali} />
@@ -265,6 +272,8 @@ export default function Impostazioni() {
               </Pressable>
             ))}
           </View>
+        </View>
+        </View>
         </View>
       </ScrollView>
 

@@ -3,7 +3,8 @@ import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Access
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useTheme } from "@/src/ThemeContext";
-import { SPACING, RADIUS } from "@/src/theme";
+import { SPACING, RADIUS, FONT } from "@/src/theme";
+import { useIsWide } from "@/src/web/useIsWide";
 import { api } from "@/src/api";
 import DataInput from "@/src/components/DataInput";
 import SelectInput from "@/src/components/SelectInput";
@@ -17,6 +18,7 @@ import type { CampoModello, ModelloAtto as Modello, Modulo, RispostaModello } fr
 // testo o esportarlo in PDF / Word. I dati restano finché la schermata che lo contiene resta aperta.
 export default function ModelloAtto({ modello }: { modello: Modello }) {
   const { t } = useTheme();
+  const wide = useIsWide();
   const [form, setForm] = React.useState<Modulo>(() => modulaIniziale(modello));
   const [risposta, setRisposta] = React.useState<RispostaModello | null>(null);
   const [obsoleta, setObsoleta] = React.useState(false);
@@ -126,6 +128,94 @@ export default function ModelloAtto({ modello }: { modello: Modello }) {
       </View>
     );
   };
+
+  const anteprimaLarga = (
+    <View testID={`${prefisso}-risultato`} style={{ flex: 1 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: SPACING.md }}>
+        <Text accessibilityRole="header" style={{ color: t.onSurface, fontFamily: FONT.serif, fontSize: 18 }}>Anteprima</Text>
+        <View style={{ flex: 1 }} />
+        {risposta ? (
+          <Pressable testID={`${prefisso}-copia`} accessibilityRole="button" accessibilityLabel={copiato ? "Testo copiato" : "Copia testo"} onPress={copia}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: t.borderStrong, backgroundColor: t.surface }}>
+            <Feather name={copiato ? "check" : "copy"} size={14} color={t.onSurface} />
+            <Text style={{ color: t.onSurface, fontWeight: "600", fontSize: 12 }}>{copiato ? "Testo copiato" : "Copia testo"}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {risposta ? (
+        <>
+          {obsoleta ? <Text testID={`${prefisso}-obsoleta`} style={{ color: t.warning, fontSize: 12, marginBottom: SPACING.sm }}>Hai modificato i dati dopo aver generato il documento: premi Genera per aggiornarlo.</Text> : null}
+          <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: t.borderStrong, paddingVertical: 34, paddingHorizontal: 42, shadowColor: "#0B1220", shadowOpacity: 0.1, shadowRadius: 28, shadowOffset: { width: 0, height: 8 } }}>
+            <Text accessibilityRole="header" style={{ color: "#1B2430", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 16, fontWeight: "700", textAlign: "center" }}>{risposta.titolo}</Text>
+            {risposta.sottotitolo ? <Text style={{ color: "#5B5647", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 12.5, textAlign: "center", marginTop: 2 }}>{risposta.sottotitolo}</Text> : null}
+            <Text selectable testID={`${prefisso}-testo`} style={{ color: "#1B2430", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13, lineHeight: 20, marginTop: SPACING.md }}>{risposta.testo}</Text>
+          </View>
+          {risposta.promemoria?.length ? (
+            <View testID={`${prefisso}-promemoria`} style={{ marginTop: SPACING.lg }}>
+              <Text accessibilityRole="header" style={{ color: t.onSurface, fontSize: 13, fontWeight: "800" }}>Promemoria (solo per te, non va nel documento)</Text>
+              {risposta.promemoria.map((p, i) => (
+                <Text selectable key={i} style={{ color: t.onSurfaceSecondary, fontSize: 13, marginTop: 4 }}>• {p}</Text>
+              ))}
+            </View>
+          ) : null}
+          {risposta.avviso ? <Text testID={`${prefisso}-avviso`} style={{ color: t.warning, fontSize: 12, marginTop: SPACING.md }}>{risposta.avviso}</Text> : null}
+          <View style={{ marginTop: SPACING.lg, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: t.brandSecondary, borderColor: t.brand, borderWidth: 1 }}>
+            <EsportaDocumento testIDPrefix={prefisso} titolo={risposta.titolo} sottotitolo={risposta.sottotitolo} sezioniPronte={risposta.sezioni} note={risposta.note} />
+          </View>
+        </>
+      ) : (
+        <View style={{ flex: 1, minHeight: 260, alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderStyle: "dashed", borderColor: t.borderStrong, borderRadius: 12, padding: 24 }}>
+          <Feather name="file-text" size={32} color={t.onSurfaceTertiary} />
+          <Text style={{ color: t.onSurfaceTertiary, textAlign: "center" }}>L&apos;anteprima del documento comparirà qui dopo aver premuto Genera.</Text>
+        </View>
+      )}
+    </View>
+  );
+
+  // Web >= 1024 px: modulo a sinistra, anteprima a destra (Copia / PDF / Word).
+  if (wide) {
+    return (
+      <View style={{ flex: 1, flexDirection: "row" }}>
+        <ScrollView testID={`${prefisso}-modulo`} style={{ flex: 1, minWidth: 0, borderRightWidth: 1, borderRightColor: t.border }} contentContainerStyle={{ padding: 24, paddingBottom: SPACING.xxxl + 40, maxWidth: 760 }} keyboardShouldPersistTaps="handled">
+      <Text style={{ color: t.warning, fontSize: 12 }}>
+        {modello.introduzione ? `${modello.introduzione} ` : ""}Il documento generato va sempre controllato prima dell&apos;uso. I campi con * sono obbligatori.
+      </Text>
+      {modello.gruppi.filter((g) => !g.mostraSe || g.mostraSe(form)).map((g, i) => (
+        <View key={i} style={{ marginTop: SPACING.lg }}>
+          {g.titolo ? <Text accessibilityRole="header" style={{ color: t.onSurface, fontSize: 15, fontWeight: "800" }}>{g.titolo}</Text> : null}
+          {g.campi.map(campo)}
+        </View>
+      ))}
+
+      <Pressable
+        testID={`${prefisso}-genera`} accessibilityRole="button" accessibilityLabel="Genera" accessibilityState={{ busy: inCorso, disabled: inCorso }}
+        onPress={() => genera()} disabled={inCorso}
+        style={{ marginTop: SPACING.xl, backgroundColor: t.brand, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 8, opacity: inCorso ? 0.7 : 1 }}
+      >
+        {inCorso ? <ActivityIndicator size="small" color={t.onBrand} /> : null}
+        <Text style={{ color: t.onBrand, fontWeight: "800", fontSize: 15 }}>{inCorso ? "Genero il documento..." : "Genera"}</Text>
+      </Pressable>
+
+      {errore ? (
+        <View testID={`${prefisso}-errore`} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ marginTop: SPACING.md, padding: SPACING.md, borderRadius: RADIUS.md, borderWidth: 1, borderColor: t.error }}>
+          <Text selectable style={{ color: t.error, fontSize: 13 }}>{errore}</Text>
+          {creditoZero ? (
+            <Pressable testID={`${prefisso}-genera-comunque`} accessibilityRole="button" accessibilityLabel="Genera comunque" accessibilityState={{ disabled: inCorso }}
+              onPress={() => genera(true)} disabled={inCorso}
+              style={{ marginTop: SPACING.sm, padding: 10, borderRadius: RADIUS.md, borderWidth: 1, borderColor: t.brand, alignItems: "center" }}>
+              <Text style={{ color: t.brand, fontWeight: "700" }}>Genera comunque</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+        </ScrollView>
+        <ScrollView style={{ flex: 1, minWidth: 0, backgroundColor: t.surfaceSecondary }} contentContainerStyle={{ padding: 24, paddingBottom: SPACING.xxxl, flexGrow: 1 }}>
+          {anteprimaLarga}
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxxl + 80 }} keyboardShouldPersistTaps="handled">
