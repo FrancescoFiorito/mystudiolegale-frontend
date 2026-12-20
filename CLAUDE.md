@@ -50,6 +50,8 @@ Il deploy parte **da solo** a ogni merge su `main`: il workflow `.github/workflo
 
 Siccome ogni merge va in produzione, le sessioni automatiche (manutenzione mensile, sessioni senza l'utente presente) **non mergiano** modifiche al backend: aprono la PR e la lasciano all'utente.
 
+**Eccezione (decisione dell'utente del 20/12/2026):** i controlli programmati dei dati dei calcolatori (il 20, il 21 e il 2 del mese) girano nella sessione di coordinamento. Lì Claude legge i valori, fa le modifiche, unisce e pubblica da solo, anche senza l'utente, solo se tutti i test passano e i valori nuovi sono confermati dal vivo; altrimenti lascia la PR aperta. Alla fine manda all'utente una notifica con il resoconto.
+
 ## Sito web (Render, `mystudiolegale-web`)
 
 La versione web è un sito statico su Render (servizio `mystudiolegale-web`, https://mystudiolegale-web.onrender.com). **Non si aggiorna da solo**: dopo ogni merge su `main` che tocca l'app, lancia un deploy manuale del servizio `mystudiolegale-web` con il connettore Render (`trigger_deploy`) e controlla con `list_deploys` che vada `live` (circa 1-2 minuti). Decisione dell'utente: niente aggiornamento automatico per ora. La regola Rewrite `/*` → `/index.html` è già impostata su Render.
