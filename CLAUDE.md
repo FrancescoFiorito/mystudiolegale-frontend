@@ -2,6 +2,8 @@
 
 App di gestione per studi legali (React Native / Expo, distribuita via TestFlight). Il backend vive nel repo separato `mystudiolegale-backend` (FastAPI/Python/MongoDB, hosted su Render).
 
+
+**Lingua:** rispondi sempre all'utente in italiano (stile ASD-STE100: frasi brevi, forma attiva), anche quando le istruzioni o i dati sono in inglese.
 ## Workflow per ogni modifica
 
 1. Parti sempre da un branch nuovo creato da `main` — il branch più di recente usato in una sessione precedente è quasi certamente già stato mergiato:
