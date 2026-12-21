@@ -107,7 +107,7 @@ const prezzoValoreAttivo = (f: Record<string, any>) => f.venditore !== "costrutt
 // Maggior Danno: ultima data accettata (ultimo mese coperto dai tassi del backend).
 // VA AGGIORNATA OGNI MESE insieme ai tassi del backend (MAGGIOR_DANNO_DATI_FINO_A in server.py),
 // altrimenti l'app accetta date per cui il calcolo di riferimento non ha dati. Vedi docs/punti-aperti.md.
-const MAGGIOR_DANNO_DATA_MASSIMA = "2026-10-31";
+const MAGGIOR_DANNO_DATA_MASSIMA = "2026-11-30";
 
 // Ammortamento e TAEG: periodicità e durata (in anni oppure come numero totale di rate, da 2 a 360).
 const PERIODICITA_RATE = [
