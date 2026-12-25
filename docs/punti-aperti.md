@@ -44,6 +44,16 @@ Stato al 23/11/2026 dopo il controllo dei fornitori (dettaglio in `docs/revision
 - **MongoDB Atlas, spazio**: piano M0, 144 MB usati su 512 MB (23/11/2026). A database pieno l'app non salva più: passare a un piano a pagamento prima (che include anche i backup di Atlas).
 - **Cloudflare R2, giurisdizione UE**: il bucket `lexflow-documenti` ha solo l'indicazione "Eastern Europe (EEUR)". Il vincolo "EU jurisdiction" si sceglie solo creando un bucket nuovo: bucket nuovo, copia dei file (4 MB), nuove variabili su Render. Da fare insieme allo spostamento di Render.
 
+### Idea: collegamento ai fascicoli del tribunale (come il PdA della Regione Toscana)
+
+Analisi del 25/12/2026. L'utente ci pensa ancora: niente sviluppo per ora.
+
+- I fascicoli (Polisweb, PCT) arrivano dal Ministero solo tramite un **Punto di Accesso (PdA)** autorizzato. SPID serve solo per l'identità.
+- **Diventare noi un PdA**: non fattibile. L'art. 23, comma 7, del DM 44/2011 chiede una società di capitali con almeno 1 milione di euro di capitale versato, più l'autorizzazione DGSIA, un piano di sicurezza e le ispezioni del Ministero.
+- **Collegarsi a un PdA esistente** (es. Visura, Wolters Kluwer, TeamSystem): possibile solo con un accordo commerciale e un'API. Non ci sono API pubbliche documentate: bisogna chiedere ai fornitori, e ci sarà un costo per utente.
+- **Con le nostre forze**: leggere le PEC di cancelleria dalla casella dell'avvocato, abbinarle alla pratica con il numero di ruolo e creare le scadenze; in più un pulsante "Apri su PdA/PST" nella pratica.
+- Da non fare: usare le credenziali SPID dell'avvocato per navigare il portale al suo posto.
+
 ## Decisioni dell'utente
 
 - **Informativa privacy** (`static/privacy.html` nel backend): mancano titolare del trattamento, indirizzo, eventuale partita IVA ed email di contatto. È il testo accettato alla registrazione.
