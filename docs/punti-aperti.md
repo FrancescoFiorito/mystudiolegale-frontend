@@ -57,8 +57,6 @@ Analisi del 25/12/2026. L'utente ci pensa ancora: niente sviluppo per ora.
 - **Abbonamenti**: la schermata dei piani non dice che l'abbonamento si rinnova né come si disdice; non esistono condizioni d'uso. Da sistemare prima di attivare i pagamenti reali.
 - Quote documenti provvisorie (500 MB Free e No-Ads, 10 GB Pro, 50 GB Studio); 45 voci di menù "in arrivo" che non sono calcolatori; pubblicità sul piano Free (servirà il consenso); testo della filigrana del PDF gratuito (provvisorio: "MyStudioLegale – versione gratuita").
 
-- **Lettera di adeguamento del canone con ISTAT negativo** (in sospeso dal 01/12/2026): oggi il testo scrive «incremento di € -2,87». Opzioni: canone invariato senza lettera, lettera di riduzione, oppure errore con «genera comunque». Il sito di riferimento non ha il caso.
-- **Decreto Ingiuntivo, avviso di competenza** (in sospeso dal 01/12/2026): il valore confrontato con 10.000 € oggi include le spese documentate; l'art. 10 c.p.c. le esclude.
 
 ### DPA con i fornitori (quando l'elenco dei servizi sarà definitivo)
 Verificati il 01/12/2026, da riprendere quando i servizi usati saranno tutti e solo quelli definitivi (es. dopo lo spostamento a Render Francoforte, RevenueCat, eventuale rete pubblicitaria):
@@ -70,12 +68,15 @@ Conservare tutti i PDF in una cartella come prova.
 
 ## Decisioni prese
 
+- **Lettera del canone con ISTAT negativo** (26/12/2026): la lettera comunica una riduzione, con un promemoria sulla clausola del contratto.
+- **Decreto Ingiuntivo, avviso di competenza** (26/12/2026): nessuna modifica. Il valore comprende le spese documentate: l'art. 10, comma 2 c.p.c. somma al capitale le spese anteriori alla domanda. La nota precedente, che diceva il contrario, era sbagliata.
+- **Sezioni dei calcolatori** (26/12/2026): tutti i documenti in "Atti e Documenti", a gruppi; "Atti Giudiziari" si chiama "Spese e Uffici Giudiziari".
 - **Campi che l'app ha e il sito di riferimento no** (23/11/2026, vedi `danno-non-patrimoniale-e-differenze-frontend.md`): Scorporo Importi "Percentuale cassa previdenziale" resta, con valore di partenza 0 (il risultato senza modifiche coincide con il sito); Giorni Lavorativi "Chiusura estiva", Calcolo Eredità "Quota di legittima" e Prescrizione e decadenza "Data ultimo atto interruttivo" restano come sono.
 - **Valori di partenza diversi dal sito** (23/11/2026, controllati sul sito senza inviare moduli): Spese di Mediazione con IVA spuntata; Termini Esecuzioni con tipo di pignoramento "Mobiliare"; sospensione Covid-19 spuntata in Procedimento Semplificato, Deposito Atti Appello e Separazione e Divorzio. Nessun valore del sito era diverso da quanto previsto.
 
-## Da provare su iPhone (build #104)
+## Da provare su iPhone (build #106)
 
-Ancora da provare: calcolatori (tastiera, date, scorrimento, PDF), compreso il Maggior Danno fino al 30/11/2026. Sul sito web il Maggior Danno è già stato provato (26/12/2026, ok).
+Ancora da provare: sezione "Atti e Documenti"; chiusura della tastiera quando si apre una data; calcolatori (date, scorrimento, PDF), compreso il Maggior Danno fino al 30/11/2026. Sul sito web il Maggior Danno è già stato provato (26/12/2026, ok).
 
 Provati dall'utente il 26/12/2026 (ok): swipe da sinistra per tornare indietro; registrazione di un nuovo account; notifiche push; atti in PDF e in Word.
 
