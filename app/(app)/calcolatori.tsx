@@ -4273,7 +4273,6 @@ const CATEGORIE_MENU_CALCOLATORI: CategoriaMenuCalcolatori[] = [
       { nome: "Rivalutazione Mensile", tipo: "calcolatore", calcId: "rivalutazione-mensile" },
       { nome: "Interessi Vari sul Capitale Rivalutato", tipo: "calcolatore", calcId: "interessi-vari-capitale-rivalutato" },
       { nome: "Adeguamento Canone", tipo: "calcolatore", calcId: "adeguamento-canone" },
-      { nome: "Lettera Adeguamento Canone Locazione", tipo: "modello", modelloId: "lettera-adeguamento-canone", sottotitolo: "Lettera al conduttore con l'aumento ISTAT del canone", icona: "mail" },
       { nome: "Calcolo Devalutazione", tipo: "calcolatore", calcId: "devalutazione" },
       { nome: "Rivalutazione Storica", tipo: "calcolatore", calcId: "rivalutazione-storica" },
       { nome: "Variazioni Storiche Istat", tipo: "tabella", tabellaId: "variazioni-storiche-istat" },
@@ -4321,27 +4320,15 @@ const CATEGORIE_MENU_CALCOLATORI: CategoriaMenuCalcolatori[] = [
     ],
   },
   {
-    id: "atti-giudiziari", titolo: "Atti Giudiziari", icona: "file-text",
+    id: "spese-uffici-giudiziari", titolo: "Spese e Uffici Giudiziari", icona: "columns",
     voci: [
       { nome: "Calcolo Contributo Unificato", tipo: "calcolatore", calcId: "contributo-unificato" },
       { nome: "Tabella Contributo Unificato", tipo: "tabella", tabellaId: "contributo-unificato" },
       { nome: "Calcolo Diritti di Copia", tipo: "calcolatore", calcId: "diritti-copia" },
       { nome: "Copie Processo Tributario", tipo: "calcolatore", calcId: "diritti-copia-tributario" },
-      { nome: "Fascicolo di Parte", tipo: "modello", modelloId: "fascicolo-di-parte", sottotitolo: "Copertina del fascicolo di parte", icona: "folder" },
-      { nome: "Procura alle Liti", tipo: "atto", attoId: "procura_alle_liti" },
-      { nome: "Attestazione Conformità", tipo: "modello", modelloId: "attestazione-conformita", sottotitolo: "Attestazione di conformità per deposito, notifica e PEC", icona: "check-square" },
-      { nome: "Relata Notifica PEC", tipo: "modello", modelloId: "relata-notifica-pec", sottotitolo: "Relata di notifica via PEC (L. 53/1994)", icona: "send" },
       { nome: "Deposito Telematico Documenti", tipo: "in_arrivo" },
       { nome: "Visibilità Fascicolo Telematico", tipo: "in_arrivo" },
-      { nome: "Note di Trattazione Scritta", tipo: "modello", modelloId: "note-trattazione-scritta", sottotitolo: "Note scritte per l'udienza a trattazione scritta", icona: "edit-3" },
-      { nome: "Sollecito di Pagamento", tipo: "atto", attoId: "messa_in_mora" },
-      { nome: "Decreto Ingiuntivo", tipo: "modello", modelloId: "decreto-ingiuntivo", sottotitolo: "Ricorso per decreto ingiuntivo su fattura", icona: "file-text" },
-      { nome: "Sfratto per Morosità", tipo: "modello", modelloId: "sfratto-morosita", sottotitolo: "Ricorso per convalida di sfratto per morosità", icona: "home" },
-      { nome: "Atto di Precetto", tipo: "modello", modelloId: "atto-precetto", sottotitolo: "Atto di precetto con interessi e compensi", icona: "file-text" },
-      { nome: "Nota di Precisazione del Credito", tipo: "modello", modelloId: "nota-precisazione-credito", sottotitolo: "Credito, interessi e compensi dopo il precetto", icona: "file-text" },
       { nome: "Pignoramento stipendio o pensione", tipo: "calcolatore", calcId: "pignoramento-stipendio-pensione" },
-      { nome: "Dichiarazione 553 cpc", tipo: "modello", modelloId: "dichiarazione-553", sottotitolo: "Dichiarazione del terzo pignorato ex art. 553 c.p.c.", icona: "file-text" },
-      { nome: "Indice Allegati", tipo: "modello", modelloId: "indice-allegati", sottotitolo: "Elenco numerato degli allegati", icona: "list" },
       { nome: "Cerca ufficio giudiziario competente", tipo: "ricerca", ricercaId: "uffici-giudiziari" },
       { nome: "Ricerca uffici UNEP", tipo: "ricerca", ricercaId: "uffici-unep" },
       { nome: "Note Iscrizione Ruolo", tipo: "link", url: "https://www.giustizia.it/giustizia/page/it/provvedimento_ministeriale_selezionato?contentId=SDC30901", sottotitolo: "Modelli ufficiali del Ministero della Giustizia", icona: "external-link" },
@@ -4373,7 +4360,6 @@ const CATEGORIE_MENU_CALCOLATORI: CategoriaMenuCalcolatori[] = [
       { nome: "Parametri 2012 Penale", tipo: "calcolatore", calcId: "parametri-penali-2012" },
       { nome: "Tariffe Forensi 2004", tipo: "calcolatore", calcId: "tariffe-forensi-2004" },
       { nome: "Calcolo Nota Spese", tipo: "calcolatore", calcId: "nota-spese-tariffe-2004" },
-      { nome: "Modelli di Notula", tipo: "modello", modelloId: "modelli-notula", sottotitolo: "Notula per decreto ingiuntivo, precetto ed esecuzioni (tariffe 2004)", icona: "file-text" },
       { nome: "Calcolo Notula Penale", tipo: "calcolatore", calcId: "notula-penale-tariffario-2004" },
     ],
   },
@@ -4443,6 +4429,48 @@ const CATEGORIE_MENU_CALCOLATORI: CategoriaMenuCalcolatori[] = [
       { nome: "Calcolo Cedolare Secca", tipo: "calcolatore", calcId: "cedolare-secca" },
       { nome: "Tassa Registro Locazioni", tipo: "calcolatore", calcId: "tassa-registro-locazione" },
       { nome: "Spese Condominiali", tipo: "tabella", tabellaId: "spese-condominiali" },
+    ],
+  },
+];
+
+// Sezione "Atti e Documenti": tutti i documenti da compilare, divisi in gruppi. Un documento nuovo va qui,
+// non nelle categorie dei calcoli. Fa eccezione la ricevuta occasionale, che è soprattutto un calcolo.
+const GRUPPI_ATTI: { titolo: string; voci: VoceMenuCalcolatori[] }[] = [
+  {
+    titolo: "Lettere e diffide",
+    voci: [
+      { nome: "Messa in mora (sollecito di pagamento)", tipo: "atto", attoId: "messa_in_mora" },
+      { nome: "Diffida ad adempiere", tipo: "atto", attoId: "diffida_ad_adempiere" },
+      { nome: "Lettera Adeguamento Canone Locazione", tipo: "modello", modelloId: "lettera-adeguamento-canone", sottotitolo: "Lettera al conduttore con l'aumento ISTAT del canone", icona: "mail" },
+      { nome: "Disdetta di locazione (lettera)", tipo: "atto", attoId: "disdetta_locazione" },
+    ],
+  },
+  {
+    titolo: "Incarico e compensi",
+    voci: [
+      { nome: "Lettera di incarico professionale", tipo: "atto", attoId: "incarico_professionale" },
+      { nome: "Procura alle Liti", tipo: "atto", attoId: "procura_alle_liti" },
+      { nome: "Modelli di Notula", tipo: "modello", modelloId: "modelli-notula", sottotitolo: "Notula per decreto ingiuntivo, precetto ed esecuzioni (tariffe 2004)", icona: "file-text" },
+    ],
+  },
+  {
+    titolo: "Ricorsi ed esecuzione",
+    voci: [
+      { nome: "Decreto Ingiuntivo", tipo: "modello", modelloId: "decreto-ingiuntivo", sottotitolo: "Ricorso per decreto ingiuntivo su fattura", icona: "file-text" },
+      { nome: "Sfratto per Morosità", tipo: "modello", modelloId: "sfratto-morosita", sottotitolo: "Ricorso per convalida di sfratto per morosità", icona: "home" },
+      { nome: "Atto di Precetto", tipo: "modello", modelloId: "atto-precetto", sottotitolo: "Atto di precetto con interessi e compensi", icona: "file-text" },
+      { nome: "Nota di Precisazione del Credito", tipo: "modello", modelloId: "nota-precisazione-credito", sottotitolo: "Credito, interessi e compensi dopo il precetto", icona: "file-text" },
+      { nome: "Dichiarazione 553 cpc", tipo: "modello", modelloId: "dichiarazione-553", sottotitolo: "Dichiarazione del terzo pignorato ex art. 553 c.p.c.", icona: "file-text" },
+    ],
+  },
+  {
+    titolo: "Udienza, notifiche e fascicolo",
+    voci: [
+      { nome: "Note di Trattazione Scritta", tipo: "modello", modelloId: "note-trattazione-scritta", sottotitolo: "Note scritte per l'udienza a trattazione scritta", icona: "edit-3" },
+      { nome: "Relata Notifica PEC", tipo: "modello", modelloId: "relata-notifica-pec", sottotitolo: "Relata di notifica via PEC (L. 53/1994)", icona: "send" },
+      { nome: "Attestazione Conformità", tipo: "modello", modelloId: "attestazione-conformita", sottotitolo: "Attestazione di conformità per deposito, notifica e PEC", icona: "check-square" },
+      { nome: "Fascicolo di Parte", tipo: "modello", modelloId: "fascicolo-di-parte", sottotitolo: "Copertina del fascicolo di parte", icona: "folder" },
+      { nome: "Indice Allegati", tipo: "modello", modelloId: "indice-allegati", sottotitolo: "Elenco numerato degli allegati", icona: "list" },
     ],
   },
 ];
@@ -6091,14 +6119,16 @@ export default function Calcolatori() {
   const CATEGORIE_CALC: { id: string; titolo: string; icona: string }[] = [
     ...CATEGORIE_MENU_CALCOLATORI.map((c) => ({ id: c.id, titolo: c.titolo, icona: c.icona })),
     { id: "altri-calcolatori", titolo: "Altri calcolatori", icona: "grid" },
-    { id: "atti", titolo: "Atti (bozze di documenti)", icona: "file-text" },
+    { id: "atti", titolo: "Atti e Documenti", icona: "file-text" },
   ];
   const vociCategoria = (catId: string): VoceMenuCalcolatori[] => {
-    if (catId === "atti") return ATTI.map((a) => ({ nome: a.titolo, tipo: "atto" as const, attoId: a.id }));
+    if (catId === "atti") return GRUPPI_ATTI.flatMap((g) => g.voci);
     if (catId === "altri-calcolatori") return ALTRI_CALCOLATORI;
     return CATEGORIE_MENU_CALCOLATORI.find((c) => c.id === catId)?.voci || [];
   };
 
+  // Titolo del gruppo da mostrare sopra la voce, se è la prima del suo gruppo (solo "Atti e Documenti").
+  const titoloGruppo = (v: VoceMenuCalcolatori) => (categoriaCalc === "atti" ? GRUPPI_ATTI.find((g) => g.voci[0] === v)?.titolo : undefined);
   const categoriaCorrente = CATEGORIE_CALC.find((c) => c.id === categoriaCalc);
 
   const sottotitoloVoce = (v: VoceMenuCalcolatori) =>
@@ -6235,9 +6265,13 @@ export default function Calcolatori() {
                   );
                 }
                 const sorgente: { icona?: string; sottotitolo?: string } | undefined = v.tipo === "calcolatore" ? CALCOLATORI.find((c) => c.id === v.calcId) : v.tipo === "modello" || v.tipo === "link" ? v : v.tipo === "ricerca" ? RICERCHE[v.ricercaId] : v.tipo === "tabella" ? TABELLE_CONSULTAZIONE[v.tabellaId] : ATTI.find((a) => a.id === v.attoId);
+                const gruppo = titoloGruppo(v);
                 return (
+                  <React.Fragment key={i}>
+                  {gruppo ? (
+                    <Text accessibilityRole="header" style={{ width: "100%", color: t.onSurfaceSecondary, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: i === 0 ? 0 : SPACING.md, marginBottom: wide ? 0 : SPACING.sm }}>{gruppo}</Text>
+                  ) : null}
                   <Pressable
-                    key={i}
                     testID={testIDVoce(v)} accessibilityRole={v.tipo === "link" ? "link" : "button"}
                     accessibilityLabel={v.tipo === "link" ? etichettaVoce(v, categoriaCorrente?.titolo || "") : undefined}
                     onPress={() => apriVoce(v)}
@@ -6254,6 +6288,7 @@ export default function Calcolatori() {
                     </View>
                     <Feather name="chevron-right" size={18} color={t.onSurfaceTertiary} />
                   </Pressable>
+                  </React.Fragment>
                 );
               })}
             </View>
