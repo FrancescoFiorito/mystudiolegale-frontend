@@ -76,7 +76,7 @@ Conservare tutti i PDF in una cartella come prova.
 
 ## Da provare su iPhone (build #106)
 
-Ancora da provare: sezione "Atti e Documenti"; chiusura della tastiera quando si apre una data; calcolatori (date, scorrimento, PDF), compreso il Maggior Danno fino al 30/11/2026. Sul sito web il Maggior Danno è già stato provato (26/12/2026, ok).
+Provati dall'utente con la build #106 (ok): chiusura della tastiera quando si apre una data; Maggior Danno con PDF e Word; sezione "Atti e Documenti".
 
 Provati dall'utente il 26/12/2026 (ok): swipe da sinistra per tornare indietro; registrazione di un nuovo account; notifiche push; atti in PDF e in Word.
 
