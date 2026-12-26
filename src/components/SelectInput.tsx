@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView, TextInput } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
+import { chiudiTastiera } from "@/src/utils/tastiera";
 import { SPACING, RADIUS } from "@/src/theme";
 
 // Selettore a tendina per una scelta singola tra più opzioni: sostituisce la
@@ -43,7 +44,7 @@ export default function SelectInput({
         accessibilityLabel={accessibilityLabel ?? placeholder}
         accessibilityState={{ expanded: aperto, disabled }}
         accessibilityValue={{ text: selezionata?.label }}
-        onPress={() => { if (disabled) return; setQuery(""); setAperto(!aperto); }}
+        onPress={() => { if (disabled) return; chiudiTastiera(); setQuery(""); setAperto(!aperto); }}
         style={{
           flexDirection: "row", alignItems: "center", justifyContent: "space-between",
           borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,

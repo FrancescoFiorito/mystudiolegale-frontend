@@ -58,9 +58,19 @@ export function parseInteroItRigoroso(v: string | null | undefined): number | nu
   return n !== null && Number.isSafeInteger(n) ? n : null;
 }
 
+// "2026-11-30" -> "30/11/2026": formato unico delle date in tutta l'app.
 export function isoToDataIt(iso: string | null | undefined): string {
   if (!iso) return "";
   const [y, m, d] = iso.split("-");
   if (!y || !m || !d) return iso;
-  return `${d}-${m}-${y}`;
+  return `${d}/${m}/${y}`;
+}
+
+// Istante UTC del server ("2026-12-26T10:05:09.12+00:00") -> "26/12/2026 11:05:09", nell'ora del dispositivo.
+export function istanteToDataOraIt(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(`${iso.slice(0, 19)}Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  const due = (n: number) => String(n).padStart(2, "0");
+  return `${due(d.getDate())}/${due(d.getMonth() + 1)}/${d.getFullYear()} ${due(d.getHours())}:${due(d.getMinutes())}:${due(d.getSeconds())}`;
 }

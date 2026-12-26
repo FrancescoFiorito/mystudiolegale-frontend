@@ -29,9 +29,6 @@ Il comunicato dell'Agenzia delle Entrate con le tabelle nazionali dei costi chil
 - Da provare su iPhone: ricerca con tastiera, cambio anno, chilometri con virgola e punto, PDF e Word, VoiceOver (elenco in `docs/rimborso-aci.md`, sezione "Da provare su iPhone").
 - Gli endpoint sono in produzione dal 23/11/2026.
 
-### Moltiplicatore catastale gruppo B dal 1° gennaio 2027
-Dal 1° gennaio 2027 il moltiplicatore del gruppo B (B/1–B/8) passa da 140 a 168 (art. 299, comma 5, D.Lgs. 141/2026). La tabella delle categorie catastali mostra già 168. Il calcolatore del valore catastale (`server.py`, dizionario con `"B": 140`) usa ancora 140: a gennaio 2027 portarlo a 168, oppure fargli scegliere il valore in base alla data.
-
 ### Competenza del Giudice di Pace dal 31 ottobre 2027
 Il D.Lgs. 116/2017 porta il limite del Giudice di Pace per i beni mobili da 10.000 a 30.000 € (art. 7 c.p.c.); l'entrata in vigore è rinviata, a oggi, al 31/10/2027. A quella data aggiornare `AM_DI_SOGLIA_GDP` in `server.py` (avviso del Decreto Ingiuntivo), dopo aver controllato che non ci siano altri rinvii.
 
@@ -78,9 +75,9 @@ Conservare tutti i PDF in una cartella come prova.
 
 ## Da provare su iPhone (build #104)
 
-Ancora da provare: swipe da sinistra per tornare indietro; calcolatori, compreso il Maggior Danno fino al 30/11/2026.
+Ancora da provare: calcolatori (tastiera, date, scorrimento, PDF), compreso il Maggior Danno fino al 30/11/2026. Sul sito web il Maggior Danno è già stato provato (26/12/2026, ok).
 
-Provati dall'utente il 26/12/2026 (ok): registrazione di un nuovo account; notifiche push; atti in PDF e in Word.
+Provati dall'utente il 26/12/2026 (ok): swipe da sinistra per tornare indietro; registrazione di un nuovo account; notifiche push; atti in PDF e in Word.
 
 Dalla build #97: Barra di ricerca nel tab Calcolatori; Calcolatrice; Rimborso Chilometrico ACI; Hash; Tariffe 2004 (Minima/Massima/Specificata, tendina delle deroghe); VoiceOver; esportazione PDF con piano gratuito (filigrana, nessuna intestazione) e con piano a pagamento (intestazione, anche Word); Preventivo Cause Civili (importo salvato uguale a quello mostrato); Danno non Patrimoniale (Milano e Roma); Ammortamento con un mutuo lungo (centinaia di righe di risultato).
 

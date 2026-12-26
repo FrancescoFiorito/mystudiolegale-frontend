@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TextInput, Pressable, Platform } from "react-native";
 import CampoWeb from "@/src/components/campoWeb";
 import { useTheme } from "@/src/ThemeContext";
+import { chiudiTastiera } from "@/src/utils/tastiera";
 import { SPACING, RADIUS } from "@/src/theme";
 
 // Editor per l'orario di una scadenza: "tutta la giornata" (default, ora
@@ -18,7 +19,7 @@ export default function OrarioInput({ value, onChange }: { value: string | null;
           testID="orario-tutto-giorno"
           accessibilityRole="radio"
           accessibilityState={{ checked: tuttoIlGiorno }}
-          onPress={() => onChange(null)}
+          onPress={() => { chiudiTastiera(); onChange(null); }}
           style={{ flex: 1, padding: 10, borderRadius: RADIUS.md, backgroundColor: tuttoIlGiorno ? t.brand : t.surfaceSecondary, alignItems: "center", borderWidth: 1, borderColor: t.border }}
         >
           <Text style={{ color: tuttoIlGiorno ? t.onBrand : t.onSurfaceSecondary, fontWeight: "600", fontSize: 13 }}>Tutta la giornata</Text>
