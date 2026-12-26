@@ -76,9 +76,13 @@ Conservare tutti i PDF in una cartella come prova.
 - **Campi che l'app ha e il sito di riferimento no** (23/11/2026, vedi `danno-non-patrimoniale-e-differenze-frontend.md`): Scorporo Importi "Percentuale cassa previdenziale" resta, con valore di partenza 0 (il risultato senza modifiche coincide con il sito); Giorni Lavorativi "Chiusura estiva", Calcolo Eredità "Quota di legittima" e Prescrizione e decadenza "Data ultimo atto interruttivo" restano come sono.
 - **Valori di partenza diversi dal sito** (23/11/2026, controllati sul sito senza inviare moduli): Spese di Mediazione con IVA spuntata; Termini Esecuzioni con tipo di pignoramento "Mobiliare"; sospensione Covid-19 spuntata in Procedimento Semplificato, Deposito Atti Appello e Separazione e Divorzio. Nessun valore del sito era diverso da quanto previsto.
 
-## Da provare su iPhone (build #97)
+## Da provare su iPhone (build #104)
 
-Barra di ricerca nel tab Calcolatori; Calcolatrice; Rimborso Chilometrico ACI; Hash; Tariffe 2004 (Minima/Massima/Specificata, tendina delle deroghe); VoiceOver; esportazione PDF con piano gratuito (filigrana, nessuna intestazione) e con piano a pagamento (intestazione, anche Word); Preventivo Cause Civili (importo salvato uguale a quello mostrato); Danno non Patrimoniale (Milano e Roma); Ammortamento con un mutuo lungo (centinaia di righe di risultato).
+Ancora da provare: swipe da sinistra per tornare indietro; calcolatori, compreso il Maggior Danno fino al 30/11/2026.
+
+Provati dall'utente il 26/12/2026 (ok): registrazione di un nuovo account; notifiche push; atti in PDF e in Word.
+
+Dalla build #97: Barra di ricerca nel tab Calcolatori; Calcolatrice; Rimborso Chilometrico ACI; Hash; Tariffe 2004 (Minima/Massima/Specificata, tendina delle deroghe); VoiceOver; esportazione PDF con piano gratuito (filigrana, nessuna intestazione) e con piano a pagamento (intestazione, anche Word); Preventivo Cause Civili (importo salvato uguale a quello mostrato); Danno non Patrimoniale (Milano e Roma); Ammortamento con un mutuo lungo (centinaia di righe di risultato).
 
 ## Differenze note con il sito di riferimento
 
