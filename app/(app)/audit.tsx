@@ -11,6 +11,7 @@ import Header from "@/src/components/Header";
 import { useIsWide } from "@/src/web/useIsWide";
 import Leggibile from "@/src/web/Leggibile";
 import TabellaWeb from "@/src/web/TabellaWeb";
+import { istanteToDataOraIt } from "@/src/utils/formatoItaliano";
 
 const ENTITA = ["", "pratica", "cliente", "documento", "parcella", "cartella", "team", "utente"];
 
@@ -62,7 +63,7 @@ export default function AuditLog() {
               chiaveRiga={(l) => l.id}
               vuoto="Nessuna attività registrata"
               colonne={[
-                { chiave: "data", titolo: "Data e ora", larghezza: 160, render: (l) => <Text style={{ color: t.onSurfaceSecondary, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>{l.created_at?.slice(0, 19).replace("T", " ")}</Text> },
+                { chiave: "data", titolo: "Data e ora", larghezza: 160, render: (l) => <Text style={{ color: t.onSurfaceSecondary, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>{istanteToDataOraIt(l.created_at)}</Text> },
                 { chiave: "utente", titolo: "Utente", flex: 1.3, render: (l) => <Text numberOfLines={1} style={{ color: t.onSurface, fontSize: 13, fontWeight: "600" }}>{l.user_email}</Text> },
                 { chiave: "azione", titolo: "Azione", larghezza: 150, render: (l) => (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -87,7 +88,7 @@ export default function AuditLog() {
                 <Text style={{ fontWeight: "700" }}>{l.user_email}</Text> · {l.azione} · {l.entita}
               </Text>
               {l.dettagli ? <Text style={{ color: t.onSurfaceSecondary, fontSize: 12, marginTop: 2 }}>{l.dettagli}</Text> : null}
-              <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2, fontVariant: ["tabular-nums"] }}>{l.created_at?.slice(0, 19).replace("T", " ")}</Text>
+              <Text style={{ color: t.onSurfaceTertiary, fontSize: 11, marginTop: 2, fontVariant: ["tabular-nums"] }}>{istanteToDataOraIt(l.created_at)}</Text>
             </View>
           </View>
         ))}

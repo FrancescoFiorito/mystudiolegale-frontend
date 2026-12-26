@@ -3,6 +3,7 @@ import { View, Text, Pressable, Platform } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
+import { chiudiTastiera } from "@/src/utils/tastiera";
 import { SPACING, RADIUS } from "@/src/theme";
 import { isoToDataIt } from "@/src/utils/formatoItaliano";
 
@@ -20,7 +21,7 @@ function dateToIso(d: Date): string {
 }
 
 // Selettore di data: mostra sempre il valore in formato italiano
-// (gg-mm-aaaa) e si apre sempre tramite il selettore nativo, cosi' non si
+// (gg/mm/aaaa) e si apre sempre tramite il selettore nativo, cosi' non si
 // possono digitare date in formati ambigui (es. 03/04 inteso come giorno o
 // mese?) o in un formato diverso da quello richiesto. value/onChange usano
 // sempre l'ISO yyyy-mm-dd, lo stesso formato atteso dal backend.
@@ -65,7 +66,7 @@ export default function DataInput({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? placeholder}
         accessibilityValue={{ text: value ? isoToDataIt(value) : undefined }}
-        onPress={() => { ultimoSelezionato.current = null; setAperto(true); }}
+        onPress={() => { chiudiTastiera(); ultimoSelezionato.current = null; setAperto(true); }}
         style={{
           flexDirection: "row", alignItems: "center", justifyContent: "space-between",
           borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,

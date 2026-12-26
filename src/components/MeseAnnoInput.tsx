@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, FlatList, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/src/ThemeContext";
+import { chiudiTastiera } from "@/src/utils/tastiera";
 import { SPACING, RADIUS } from "@/src/theme";
 
 const MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
@@ -150,7 +151,7 @@ export default function MeseAnnoInput({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? "Mese e anno"}
         accessibilityState={{ expanded: aperto }}
-        onPress={() => setAperto(!aperto)}
+        onPress={() => { chiudiTastiera(); setAperto(!aperto); }}
         style={{
           flexDirection: "row", alignItems: "center", justifyContent: "space-between",
           borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACING.md, paddingVertical: SPACING.md,

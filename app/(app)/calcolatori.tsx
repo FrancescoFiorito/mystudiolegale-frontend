@@ -40,6 +40,7 @@ import { TARIFFA_MINIMA_MASSIMA, TARIFFA_SCELTE, TARIFFA_SCELTE_RIGA, DEROGHE_NO
 import { INTERVALLI_VUOTI, richiesteIntervalli, intervalliDaRisposta, type IntervalliNotaSpese, type SezioneNotaSpese } from "@/src/utils/intervalliNotaSpese";
 import type { RisultatoTariffe } from "@/src/utils/tariffeForensi2004";
 import { formatEuro, parseNumeroIt, isoToDataIt } from "@/src/utils/formatoItaliano";
+import RigheRisultato from "@/src/components/RigheRisultato";
 import { generaPreventivoStragiudiziale } from "@/src/documenti/preventivoStragiudiziale";
 import { generaRicevutaOccasionale } from "@/src/documenti/ricevutaOccasionale";
 import { ORDINI_AVVOCATI } from "@/src/documenti/ordiniAvvocati";
@@ -668,8 +669,8 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
         ? ([
             ["Ulteriori spese (tabella A) — minimo", formatEuro(r.ulteriori_spese_minimo)],
             ["Ulteriori spese (tabella A) — massimo", formatEuro(r.ulteriori_spese_massimo)],
-            ...(r.maggiorazione_accordo_pct ? ([["di cui maggiorazione per accordo", `+${r.maggiorazione_accordo_pct}%`]] as [string, string][]) : []),
-            ...(r.maggiorazione_discrezionale_pct ? ([["di cui maggiorazione discrezionale (sul massimo)", `+${r.maggiorazione_discrezionale_pct}%`]] as [string, string][]) : []),
+            ...(r.maggiorazione_accordo_pct ? ([["di cui maggiorazione per accordo", `+${fmtPct(r.maggiorazione_accordo_pct)}%`]] as [string, string][]) : []),
+            ...(r.maggiorazione_discrezionale_pct ? ([["di cui maggiorazione discrezionale (sul massimo)", `+${fmtPct(r.maggiorazione_discrezionale_pct)}%`]] as [string, string][]) : []),
           ] as [string, string][])
         : ([["Ulteriori spese (tabella A)", "Non dovute: esito negativo al primo incontro"]] as [string, string][])),
       ["Totale — minimo", formatEuro(r.totale_minimo)],
@@ -1218,7 +1219,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       ...(r.descrizione_tasso_riferimento ? ([["Tasso di riferimento", String(r.descrizione_tasso_riferimento)]] as [string, string][]) : []),
       ...(r.descrizione_sviluppo ? ([["Sviluppo del calcolo", String(r.descrizione_sviluppo)]] as [string, string][]) : []),
       ...((Array.isArray(r.dettaglio) ? r.dettaglio : []) as any[]).map((d): [string, string] => [
-        `${isoToDataIt(d.dal)} → ${isoToDataIt(d.al)} · ${d.giorni} gg · legale ${fmtPct(d.tasso_legale_pct)}% · rif. ${d.tasso_riferimento_pct == null ? "-" : `${fmtPct(Math.round(d.tasso_riferimento_pct * 10000) / 10000)}%`}`,
+        `${isoToDataIt(d.dal)} → ${isoToDataIt(d.al)} · ${d.giorni} gg · tasso legale ${fmtPct(d.tasso_legale_pct)}% · tasso di riferimento ${d.tasso_riferimento_pct == null ? "-" : `${fmtPct(Math.round(d.tasso_riferimento_pct * 10000) / 10000)}%`}`,
         `interessi ${formatEuro(d.interessi_legali)} · maggior danno ${d.maggior_danno ? formatEuro(d.maggior_danno) : "-"}`,
       ]),
       ...(r.totale_giorni != null ? ([["Totale giorni", String(r.totale_giorni)]] as [string, string][]) : []),
@@ -1285,7 +1286,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
     buildBody: (f) => ({ stipendio_tabellare_annuo: parseNumeroIt(f.stipendio_tabellare_annuo), categoria: parseNumeroIt(f.categoria), eta: parseNumeroIt(f.eta) }),
     risultato: (r) => [
       ["Percentuale di categoria", `${r.percentuale_categoria}%`],
-      ["Riduzione per età", `${r.riduzione_eta_pct}%`],
+      ["Riduzione per età", `${fmtPct(r.riduzione_eta_pct)}%`],
       ["Equo indennizzo", formatEuro(r.equo_indennizzo)],
     ],
   },
@@ -1534,9 +1535,9 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       const out: [string, string][] = [["Competenza", r.competenza_nome]];
       for (const x of r.fasi) out.push([`${x.nome} (${tipoLbl[x.tipo]})`, formatEuro(x.importo)]);
       out.push([r.etichetta_tabellare ? `Compenso tabellare (${r.etichetta_tabellare})` : "Compenso tabellare", formatEuro(r.compenso_tabellare_fasi)]);
-      for (const a of r.aumenti) out.push([`${a.descrizione} — ${a.pct}%`, formatEuro(a.importo)]);
+      for (const a of r.aumenti) out.push([`${a.descrizione} — ${fmtPct(a.pct)}%`, formatEuro(a.importo)]);
       if (r.aumenti.length) out.push(["Compenso maggiorato comprensivo degli aumenti", formatEuro(r.compenso_maggiorato)]);
-      for (const x of r.riduzioni) out.push([`${x.descrizione}${x.pct != null ? ` — ${x.pct}%` : ""} su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
+      for (const x of r.riduzioni) out.push([`${x.descrizione}${x.pct != null ? ` — ${fmtPct(x.pct)}%` : ""} su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
       if (r.riduzioni.length) out.push(["Compenso al netto delle riduzioni", formatEuro(r.compenso_totale)]);
       out.push(["Compenso totale", formatEuro(r.compenso_totale)]);
       if (r.spese_generali) out.push(["Spese generali", formatEuro(r.spese_generali)]);
@@ -1647,9 +1648,9 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
         out.push([x.ore != null ? `${x.nome} (${formatEuro(x.tariffa_oraria)} x ${x.ore} ${x.ore === 1 ? "ora" : "ore"})` : x.nome, formatEuro(x.importo)]);
       }
       out.push(["Compenso tabellare ex art. 14", formatEuro(r.compenso_tabellare)]);
-      for (const a of r.aumenti) out.push([`${a.descrizione} — ${a.pct}%`, formatEuro(a.importo)]);
+      for (const a of r.aumenti) out.push([`${a.descrizione} — ${fmtPct(a.pct)}%`, formatEuro(a.importo)]);
       if (r.aumenti.length) out.push(["Compenso maggiorato (comprensivo degli aumenti)", formatEuro(r.compenso_maggiorato)]);
-      for (const x of r.riduzioni) out.push([`${x.descrizione} — ${x.pct}% su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
+      for (const x of r.riduzioni) out.push([`${x.descrizione} — ${fmtPct(x.pct)}% su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
       if (r.riduzioni.length) out.push(["Compenso al netto delle riduzioni", formatEuro(r.compenso_totale)]);
       out.push(["Compenso totale", formatEuro(r.compenso_totale)]);
       if (r.spese_generali) out.push(["Spese generali", formatEuro(r.spese_generali)]);
@@ -1795,9 +1796,9 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       const out: [string, string][] = [["Competenza", r.competenza_nome], ["Valore della causa", r.scaglione_etichetta]];
       for (const x of r.fasi) out.push([x.nome, formatEuro(x.importo)]);
       out.push(["Compenso tabellare ex art. 11", formatEuro(r.compenso_tabellare)]);
-      for (const a of r.aumenti) out.push([`${a.descrizione} — ${a.pct}%`, formatEuro(a.importo)]);
+      for (const a of r.aumenti) out.push([`${a.descrizione} — ${fmtPct(a.pct)}%`, formatEuro(a.importo)]);
       if (r.aumenti.length) out.push(["Compenso maggiorato (comprensivo degli aumenti)", formatEuro(r.compenso_maggiorato)]);
-      for (const x of r.riduzioni) out.push([`${x.descrizione} — ${x.pct}% su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
+      for (const x of r.riduzioni) out.push([`${x.descrizione} — ${fmtPct(x.pct)}% su ${formatEuro(x.base)}`, formatEuro(x.importo)]);
       if (r.riduzioni.length) out.push(["Compenso al netto delle riduzioni", formatEuro(r.compenso_totale)]);
       out.push(["Compenso totale", formatEuro(r.compenso_totale)]);
       if (r.spese_generali) out.push(["Spese generali", formatEuro(r.spese_generali)]);
@@ -2565,7 +2566,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       percentuali: (f.percentuali || []).map((r: Record<string, string>) => parseNumeroIt(r.valore)).filter((v: number) => !isNaN(v)),
       metodo: f.metodo, decimali: parseNumeroIt(f.decimali),
     }),
-    risultato: (r) => [["Invalidità totale", `${r.invalidita_totale_pct}%`]],
+    risultato: (r) => [["Invalidità totale", `${fmtPct(r.invalidita_totale_pct)}%`]],
   },
   "danno-perdita-parentale-milano": {
     campi: [
@@ -2690,7 +2691,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       };
     },
     risultato: (r) => [
-      ["Inflazione", `${r.inflazione_pct}%`],
+      ["Inflazione", `${fmtPct(r.inflazione_pct)}%`],
       ["Somma equivalente", formatEuro(r.somma_equivalente)],
       ["Perdita di potere di acquisto", formatEuro(r.perdita_potere_acquisto)],
     ],
@@ -2732,14 +2733,14 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
     endpoint: "/calc/coefficiente-rivalutazione-tfr",
     buildBody: (f) => meseAnnoNum(f.mese_anno),
     risultato: (r) => [
-      ["Coefficiente di rivalutazione TFR", `${r.coefficiente_pct}%`],
+      ["Coefficiente di rivalutazione TFR", `${fmtPct(r.coefficiente_pct)}%`],
       [`Indice FOI a dicembre ${r.anno - 1}`, String(r.indice_dicembre_precedente)],
       [`Indice FOI a ${MESI_IT_TFR[r.mese - 1]} ${r.anno}`, String(r.indice_mese)],
       ["Variazione dell'indice al 100%", `${r.variazione_pct_100}%`],
-      ["Tasso fisso annuo", `${r.tasso_fisso_annuo_pct}%`],
+      ["Tasso fisso annuo", `${fmtPct(r.tasso_fisso_annuo_pct)}%`],
       ["Mesi utili", String(r.mese)],
-      ["Quota fissa (tasso rapportato ai mesi)", `${r.quota_fissa_pct}%`],
-      ["Quota variabile (75% della variazione)", `${r.quota_variabile_pct}%`],
+      ["Quota fissa (tasso rapportato ai mesi)", `${fmtPct(r.quota_fissa_pct)}%`],
+      ["Quota variabile (75% della variazione)", `${fmtPct(r.quota_variabile_pct)}%`],
     ],
   },
   "ammortamento-mutuo": {
@@ -2773,7 +2774,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
         ] as [string, string][])),
         ["Totale interessi", e(r.totale_interessi)],
         ["Totale da restituire", e(r.totale_versato)],
-        ["Incidenza interessi sul capitale", `${r.incidenza_interessi_pct}%`],
+        ["Incidenza interessi sul capitale", `${fmtPct(r.incidenza_interessi_pct)}%`],
       ];
       // Come sul sito: riepilogo annuale e singole rate solo se le due caselle sono spuntate (senza form si mostrano se presenti).
       if (f?.riepilogo_annuale !== false) {
@@ -3338,7 +3339,7 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       out.push(["Spese fisse di avvio mediazione", coppia(r.spese_avvio, r.spese_avvio)]);
       if (mn.riduzione != null) out.push([`Riduzione ${r.frazione_riduzione} materia obbligatoria`, coppia(mn.riduzione, mx.riduzione)]);
       mn.aumenti.forEach((a: any, i: number) => {
-        const nome = a.tipo === "complessita" ? `Aumento ${a.pct}% complessità` : a.tipo === "proposta" ? "Aumento 20% proposta formulata" : `Aumento ${a.pct}% esito positivo`;
+        const nome = a.tipo === "complessita" ? `Aumento ${fmtPct(a.pct)}% complessità` : a.tipo === "proposta" ? "Aumento 20% proposta formulata" : `Aumento ${fmtPct(a.pct)}% esito positivo`;
         out.push([nome, coppia(a.importo, mx.aumenti[i].importo)]);
       });
       if (mn.imponibile != null) out.push(["Imponibile", coppia(mn.imponibile, mx.imponibile)]);
@@ -3382,9 +3383,9 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       out.push(["TOTALE", formatEuro(r.totale)]);
       if (r.imponibile != null) {
         out.push(["Imponibile", formatEuro(r.imponibile)]);
-        if (r.iva != null) out.push([`IVA ${r.pct_iva}% su Imponibile`, formatEuro(r.iva)]);
+        if (r.iva != null) out.push([`IVA ${fmtPct(r.pct_iva)}% su Imponibile`, formatEuro(r.iva)]);
         if (r.totale_con_iva != null) out.push(["Totale", formatEuro(r.totale_con_iva)]);
-        if (r.ritenuta != null) out.push([`A dedurre ritenuta d'acconto ${r.pct_ritenuta}%`, formatEuro(r.ritenuta)]);
+        if (r.ritenuta != null) out.push([`A dedurre ritenuta d'acconto ${fmtPct(r.pct_ritenuta)}%`, formatEuro(r.ritenuta)]);
         out.push(["Totale documento", formatEuro(r.totale_documento)]);
       }
       return out;
@@ -3574,9 +3575,9 @@ const CONFIG_GENERICI: Record<string, ConfigGenerico> = {
       const out: [string, string][] = [
         ["Tipo di contratto", r.tipo_contratto === "concordato" ? "Canone concordato" : "Canone libero"],
         ["Importo annuale canone di locazione", formatEuro(r.canone_annuo)],
-        [`Cedolare secca calcolata (${r.cedolare_pct}%)`, formatEuro(r.cedolare)],
+        [`Cedolare secca calcolata (${fmtPct(r.cedolare_pct)}%)`, formatEuro(r.cedolare)],
         ["Rivalutazione annuale presunta", r.rivalutazione ? `${r.rivalutazione.pct_applicazione}% di ${fmtPct(r.rivalutazione.pct)}% = ${fmtPct(r.rivalutazione.annuale_pct)}%` : "non prevista"],
-        ["Percentuale deduzione forfettaria", `${r.deduzione_forfettaria_pct}%`],
+        ["Percentuale deduzione forfettaria", `${fmtPct(r.deduzione_forfettaria_pct)}%`],
       ];
       const nomi = ["Primo anno", "Secondo anno", "Terzo anno", "Quarto anno"];
       r.anni.forEach((a: any, i: number) => out.push([
@@ -6727,7 +6728,7 @@ export default function Calcolatori() {
                       <Text style={{ color: t.onBrandSecondary, marginTop: 4, fontSize: 12 }}>Totale (capitale + interessi): {formatEuro(risTassi.totale)}</Text>
                       {(risTassi.dettaglio || []).map((d: any, i: number) => (
                         <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, marginTop: i === 0 ? SPACING.sm : 0 }}>
-                          <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({d.tasso_pct ?? d.tasso_applicato_pct}%)</Text>
+                          <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({fmtPct(d.tasso_pct ?? d.tasso_applicato_pct)}%)</Text>
                           <Text style={{ color: t.onBrandSecondary, fontSize: 11, fontVariant: ["tabular-nums"] }}>{formatEuro(d.interesse)}</Text>
                         </View>
                       ))}
@@ -6745,7 +6746,7 @@ export default function Calcolatori() {
                         risultato={[
                           ["Interessi maturati", formatEuro(risTassi.interessi)],
                           ["Totale (capitale + interessi)", formatEuro(risTassi.totale)],
-                          ...righeDettaglio(risTassi.dettaglio, (d) => `${d.tasso_pct ?? d.tasso_applicato_pct}%`, (d) => d.interesse),
+                          ...righeDettaglio(risTassi.dettaglio, (d) => `${fmtPct(d.tasso_pct ?? d.tasso_applicato_pct)}%`, (d) => d.interesse),
                         ]}
                       />
                     </View>
@@ -6882,7 +6883,7 @@ export default function Calcolatori() {
                           ]} />
                           {(risIstat.dettaglio || []).map((d: any, i: number) => (
                             <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, marginTop: i === 0 ? SPACING.sm : 0 }}>
-                              <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({d.tasso_pct}%)</Text>
+                              <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({fmtPct(d.tasso_pct)}%)</Text>
                               <Text style={{ color: t.onBrandSecondary, fontSize: 11, fontVariant: ["tabular-nums"] }}>{formatEuro(d.interesse)}</Text>
                             </View>
                           ))}
@@ -6906,7 +6907,7 @@ export default function Calcolatori() {
                           ["Capitale", formatEuro(risIstat.capitale)],
                           ...(risIstat.rivalutazione != null ? [["Rivalutazione", formatEuro(risIstat.rivalutazione)] as [string, string]] : []),
                           ["Interessi", formatEuro(risIstat.interessi)],
-                          ...righeDettaglio(risIstat.dettaglio, (d) => `${d.tasso_pct}%`, (d) => d.interesse),
+                          ...righeDettaglio(risIstat.dettaglio, (d) => `${fmtPct(d.tasso_pct)}%`, (d) => d.interesse),
                         ]}
                       />
                     </View>
@@ -7122,7 +7123,7 @@ export default function Calcolatori() {
                       ]} />
                       {(risVari.dettaglio || []).map((d: any, i: number) => (
                         <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, marginTop: i === 0 ? SPACING.sm : 0 }}>
-                          <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({d.tasso_pct}%)</Text>
+                          <Text style={{ color: t.onBrandSecondary, fontSize: 11 }}>{isoToDataIt(d.dal)} → {isoToDataIt(d.al)} ({fmtPct(d.tasso_pct)}%)</Text>
                           <Text style={{ color: t.onBrandSecondary, fontSize: 11, fontVariant: ["tabular-nums"] }}>{formatEuro(d.montante)}</Text>
                         </View>
                       ))}
@@ -7151,7 +7152,7 @@ export default function Calcolatori() {
                           ["Capitale", formatEuro(risVari.capitale)],
                           ["Interessi", formatEuro(risVari.interessi)],
                           ...(risVari.rivalutazione != null ? [["Rivalutazione", formatEuro(risVari.rivalutazione)] as [string, string]] : []),
-                          ...righeDettaglio(risVari.dettaglio, (d) => `${d.tasso_pct}%`, (d) => d.montante),
+                          ...righeDettaglio(risVari.dettaglio, (d) => `${fmtPct(d.tasso_pct)}%`, (d) => d.montante),
                         ]}
                       />
                     </View>
@@ -7457,12 +7458,7 @@ export default function Calcolatori() {
                   </Pressable>
                   {genRisultato ? (
                     <View {...RISULTATO_WEB} style={[st.result, { backgroundColor: t.brandSecondary, borderColor: t.brand }]}>
-                      {CONFIG_GENERICI[calcAperto].risultato(genRisultato, genFormCalcolato).map(([l, v], i) => (
-                        <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4, gap: 8 }}>
-                          <Text style={{ color: t.onBrandSecondary, fontSize: 12, flex: 1 }}>{l}</Text>
-                          <Text testID={i === 0 ? "gen-result" : undefined} style={{ color: t.onBrandSecondary, fontSize: 13, fontWeight: "800" }}>{v}</Text>
-                        </View>
-                      ))}
+                      <RigheRisultato righe={CONFIG_GENERICI[calcAperto].risultato(genRisultato, genFormCalcolato)} testIDPrimo="gen-result" />
                       {(() => {
                         const cfgEsp = CONFIG_GENERICI[calcAperto];
                         const docEsp = cfgEsp.documento ? cfgEsp.documento(genFormCalcolato, genRisultato) : null;
